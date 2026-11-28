@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<us:Backlog xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:us="http://hai919i/userstories" name="Backlog RGPD – BiblioVille">
+  <epics title="Droits des personnes concernées – BiblioVille">
+    <stories id="US-01" role="abonné" want="consulter mes données personnelles" soThat="savoir ce qui est traité sur moi" priority="High" estimate="2">
+      <criteria givenClause="un abonné authentifié" whenClause="il demande l’accès à ses données personnelles" thenClause="toutes ses données personnelles lui sont présentées : nom, courriel, historique des emprunts"/>
+    </stories>
+    <stories id="US-02" role="abonné" want="rectifier mes données personnelles inexactes" soThat="garantir l’exactitude des informations me concernant" priority="Medium" estimate="3">
+      <criteria givenClause="un abonné authentifié" whenClause="il soumet la correction d’une de ses données personnelles" thenClause="la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée"/>
+    </stories>
+    <stories id="US-03" role="abonné" want="récupérer mes données portables dans un format structuré" soThat="pouvoir les réutiliser ou les transmettre à un autre service" priority="Low" estimate="5">
+      <criteria givenClause="un abonné authentifié" whenClause="il demande l’export de ses données personnelles" thenClause="seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : nom, courriel (données non exportées : historique des emprunts)"/>
+    </stories>
+    <stories id="US-04" role="bibliothécaire" want="consulter mes données personnelles" soThat="savoir ce qui est traité sur moi" priority="High" estimate="2">
+      <criteria givenClause="un bibliothécaire authentifié" whenClause="il demande l’accès à ses données personnelles" thenClause="toutes ses données personnelles lui sont présentées : nom, identifiant professionnel"/>
+    </stories>
+  </epics>
+</us:Backlog>

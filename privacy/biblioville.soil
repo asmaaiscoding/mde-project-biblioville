@@ -1,0 +1,49 @@
+-- =====================================================================
+-- M1 : modèle BiblioVille, instance de MM privacy (apps20.pdf, n°1)
+-- =====================================================================
+!new Application('app')
+!app.name := 'BiblioVille'
+
+!new DataSubject('s1')
+!s1.role := 'abonné'
+!new DataSubject('s2')
+!s2.role := 'bibliothécaire'
+!insert (app, s1) into AppSubjects
+!insert (app, s2) into AppSubjects
+
+-- d1 et d4 sont deux objets DISTINCTS qui portent le même nom "nom"
+!new PersonalData('d1')
+!d1.name := 'nom'
+!d1.portable := true
+!new PersonalData('d2')
+!d2.name := 'courriel'
+!d2.portable := true
+!new PersonalData('d3')
+!d3.name := 'historique des emprunts'
+!d3.portable := false
+!new PersonalData('d4')
+!d4.name := 'nom'
+!d4.portable := true
+!new PersonalData('d5')
+!d5.name := 'identifiant professionnel'
+!d5.portable := false
+
+!insert (s1, d1) into SubjectData
+!insert (s1, d2) into SubjectData
+!insert (s1, d3) into SubjectData
+!insert (s2, d4) into SubjectData
+!insert (s2, d5) into SubjectData
+
+!new Right('r1')
+!r1.kind := RightKind::Access
+!new Right('r2')
+!r2.kind := RightKind::Rectification
+!new Right('r3')
+!r3.kind := RightKind::Portability
+!new Right('r4')
+!r4.kind := RightKind::Access
+
+!insert (s1, r1) into SubjectRights
+!insert (s1, r2) into SubjectRights
+!insert (s1, r3) into SubjectRights
+!insert (s2, r4) into SubjectRights

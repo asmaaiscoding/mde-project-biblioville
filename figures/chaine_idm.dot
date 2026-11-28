@@ -1,0 +1,24 @@
+// Vue d'ensemble de la chaîne IDM réalisée (pour le rapport et la vidéo)
+digraph Chaine {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.4, ranksep=0.5];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor=white];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_m2 { label="M2"; style=dashed; color="#888888";
+    mmp [label="MM privacy\nprivacy.ecore / privacy.use\n+ 3 invariants (Q2)", fillcolor="#eef4fb"];
+    mmu [label="MM user stories\nuserstories.ecore / .use\n+ 4 invariants (Q3.b)", fillcolor="#eef4fb"];
+    bnf [label="Grammaire EBNF\nbacklog.ebnf (Q6.a)", fillcolor="#eefaf0"];
+  }
+  subgraph cluster_m1 { label="M1"; style=dashed; color="#888888";
+    src [label="BiblioVille\nbiblioville.xmi / .soil", fillcolor="#fff6d5"];
+    bl  [label="Backlog (4 stories)\nbacklog_atl.xmi", fillcolor="#fff6d5"];
+    txt [label="Texte du backlog\nbacklog.txt", fillcolor="#fff6d5"];
+    man [label="Backlog manuel\n(oracle, Q4.b)", fillcolor="#fde2e2"];
+  }
+  src -> bl  [label="M2M ATL\nprivacy2backlog (Q5)", penwidth=2];
+  bl  -> txt [label="M2T OCL\nBacklog::toText() (Q6.c)", penwidth=2];
+  man -> bl  [label="== (Q5.c)", style=dashed, dir=both, color="#a33", fontcolor="#a33"];
+  src -> mmp [label="conforme à", style=dotted];
+  bl  -> mmu [label="conforme à", style=dotted];
+  txt -> bnf [label="conforme à", style=dotted];
+}

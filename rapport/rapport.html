@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Du RGPD aux user stories — BiblioVille</title><style>
+body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45;
+       max-width: 1050px; margin: 2em auto; color: #222; }
+h1 { font-size: 20pt; border-bottom: 3px solid #1f4e8c; padding-bottom: .2em; }
+h2 { font-size: 15pt; color: #1f4e8c; border-bottom: 1px solid #ccd; margin-top: 1.6em; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #1f4e8c; page-break-after: avoid; }
+table { border-collapse: collapse; margin: .8em 0; font-size: 9.5pt; width: 100%; }
+th, td { border: 1px solid #bbc; padding: 4px 7px; vertical-align: top; }
+th { background: #eef2f8; }
+pre { background: #f6f8fa; border: 1px solid #dde; padding: .7em; font-size: 8.3pt; line-height: 1.3;
+      white-space: pre-wrap; word-break: break-word; }
+code { font-family: Consolas, "Courier New", monospace; }
+p code, li code, td code { background: #f0f2f5; padding: 0 3px; border-radius: 3px; }
+img { max-width: 100%; max-height: 23cm; width: auto; height: auto; display: block; margin: 1em auto;
+      page-break-inside: avoid; }
+hr { border: none; border-top: 1px solid #ccd; }
+@media print { body { margin: 0; max-width: none; } pre, table { page-break-inside: auto; } }
+</style></head><body>
+<h1 id="du-rgpd-aux-user-stories-metamodeles-ocl-et-transformations">Du RGPD aux user stories : métamodèles, OCL et transformations</h1>
+<p><strong>HAI919I — Ingénierie Dirigée par les Modèles — Master Informatique, spécialité Génie Logiciel</strong></p>
+<p><strong>Application n°1 : BiblioVille (bibliothèque municipale)</strong></p>
+<p><strong>Binôme : Nacef Salah-Eddine — Nouali Asmaa</strong></p>
+<hr />
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#1-introduction-et-vue-densemble-de-la-chaine">Introduction et vue d'ensemble de la chaîne</a></li>
+<li><a href="#2-ambiguites-du-sujet-et-decisions-de-conception">Ambiguïtés du sujet et décisions de conception</a></li>
+<li><a href="#3-question-1-les-quatre-niveaux-pour-mm-privacy-et-biblioville">Question 1 — Les quatre niveaux pour MM privacy et BiblioVille</a></li>
+<li><a href="#4-question-2-contraintes-ocl-sur-mm-privacy">Question 2 — Contraintes OCL sur MM privacy</a></li>
+<li><a href="#5-question-3-le-metamodele-des-user-stories">Question 3 — Le métamodèle des user stories</a></li>
+<li><a href="#6-question-4-les-quatre-niveaux-pour-les-user-stories">Question 4 — Les quatre niveaux pour les user stories</a></li>
+<li><a href="#7-question-5-transformation-modele-a-modele-en-atl">Question 5 — Transformation modèle-à-modèle en ATL</a></li>
+<li><a href="#8-question-6-grammaire-du-backlog-et-transformation-m2t">Question 6 — Grammaire du backlog et transformation M2T</a></li>
+<li><a href="#9-verification-de-coherence-finale">Vérification de cohérence finale</a></li>
+<li><a href="#10-limites-et-perspectives">Limites et perspectives</a></li>
+<li><a href="#11-annexe-a-artefacts-et-reproduction">Annexe A — Artefacts et reproduction</a></li>
+<li><a href="#12-annexe-b-propose-par-lia-corrige-par-nous">Annexe B — Proposé par l'IA / corrigé par nous</a></li>
+</ol>
+<hr />
+<h2 id="1-introduction-et-vue-densemble-de-la-chaine">1. Introduction et vue d'ensemble de la chaîne</h2>
+<p>Le fil rouge du projet est de produire automatiquement, à partir du modèle décrivant comment
+l'application <strong>BiblioVille</strong> gère les données personnelles, un <strong>backlog de user stories</strong>
+exprimant les droits RGPD des personnes concernées. La chaîne réalisée est la suivante :</p>
+<p><img alt="Chaîne IDM réalisée" src="../figures/chaine_idm.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Niveau</th>
+<th>Artefact</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Métamodèle source + contraintes</td>
+<td>M2</td>
+<td><code>privacy/privacy.ecore</code>, <code>privacy/privacy.use</code></td>
+<td>Q1, Q2</td>
+</tr>
+<tr>
+<td>Modèle source BiblioVille</td>
+<td>M1</td>
+<td><code>privacy/biblioville.xmi</code>, <code>privacy/biblioville.soil</code></td>
+<td>Q1</td>
+</tr>
+<tr>
+<td>Métamodèle cible + contraintes</td>
+<td>M2</td>
+<td><code>userstories/userstories.ecore</code>, <code>userstories/userstories.use</code></td>
+<td>Q3</td>
+</tr>
+<tr>
+<td>Backlog écrit à la main (oracle)</td>
+<td>M1</td>
+<td><code>userstories/backlog_manuel.soil</code> (+ <code>.xmi</code>)</td>
+<td>Q4.b</td>
+</tr>
+<tr>
+<td>Transformation M2M</td>
+<td>—</td>
+<td><code>atl/privacy2backlog.atl</code></td>
+<td>Q5.b</td>
+</tr>
+<tr>
+<td>Backlog produit par ATL</td>
+<td>M1</td>
+<td><code>atl/backlog_atl.xmi</code> (+ <code>.soil</code>)</td>
+<td>Q5.c</td>
+</tr>
+<tr>
+<td>Grammaire du texte</td>
+<td>« M2 »</td>
+<td><code>m2t/backlog.ebnf</code> (+ <code>m2t/backlog.lark</code>)</td>
+<td>Q6.a</td>
+</tr>
+<tr>
+<td>Transformation M2T (OCL → String)</td>
+<td>—</td>
+<td>opérations <code>toText()</code> de <code>userstories/userstories.use</code></td>
+<td>Q6.c</td>
+</tr>
+<tr>
+<td>Texte du backlog</td>
+<td>« M1 »</td>
+<td><code>m2t/backlog.txt</code></td>
+<td>Q6.d</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outillage effectivement utilisé.</strong> Ecore/XMI (EMF) pour les métamodèles et modèles ;
+<strong>USE 7.5.0</strong> pour toutes les contraintes OCL et pour la M2T ; <strong>ATL 4.9 (compilateur ATL2006,
+machine virtuelle EMFVM)</strong> exécuté hors Eclipse pour la M2M (exécution facultative selon le sujet,
+mais réalisée) ; Graphviz pour les figures ; Python (pyecore, Lark) pour la comparaison automatique
+des modèles et l'analyse syntaxique du texte. Un script unique, <code>verif/verifier.py</code>, rejoue toute la
+chaîne et vérifie <strong>31 propriétés</strong> (section 9).</p>
+<p><strong>Enchaînement des questions.</strong> Q1–Q2 fixent le côté source ; Q3 fixe le côté cible ; les tables de
+décision (section 2) sont <strong>gelées avant</strong> d'écrire le backlog manuel (Q4.b) et l'ATL (Q5.b), qui en
+dérivent tous deux indépendamment ; Q5.c compare la sortie ATL à l'oracle ; Q6.a et Q6.c se
+valident mutuellement en Q6.d ; Q4.c et Q6.b se répondent.</p>
+<hr />
+<h2 id="2-ambiguites-du-sujet-et-decisions-de-conception">2. Ambiguïtés du sujet et décisions de conception</h2>
+<h3 id="21-ambiguites-relevees-et-levee">2.1 Ambiguïtés relevées et levée</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ambiguïté</th>
+<th>Décision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Q1 (M0) parle du « centre sportif ».</td>
+<td>Le M0 décrit la bibliothèque municipale BiblioVille (notre application remplace FitClub).</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Le sujet ne dit pas qui <strong>contient</strong> les <code>PersonalData</code> ; le partage d'un même type de donnée entre catégories est autorisé.</td>
+<td><code>subjects</code> et <code>rights</code> sont des compositions ; <code>data</code> est une <strong>référence non-containment</strong> (sinon le partage serait impossible). Les <code>PersonalData</code> sont donc des racines du fichier XMI. Le métamodèle commun n'est pas modifié.</td>
+</tr>
+<tr>
+<td>A3</td>
+<td><code>subject</code> est « inverse de <code>rights</code> ».</td>
+<td>Paire <code>eOpposite</code> en Ecore ; <code>rights</code> est en containment, <code>subject</code> est la référence vers le conteneur.</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>« un backlog contenant <strong>un</strong> epic » : exactement un, ou au moins un ?</td>
+<td>La transformation produit exactement <strong>un</strong> epic ; le métamodèle et la grammaire en autorisent plusieurs.</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>« un critère par story » (Q5.b) mais « un ou plusieurs » (Q6.a).</td>
+<td>Le langage (MM, BNF) autorise 1..* ; l'instance produite en contient exactement 1 par story.</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Les exemples de contraintes de Q3.b doublonnent des multiplicités possibles.</td>
+<td>Multiplicités <code>0..*</code> dans le MM, règles portées par OCL (pas de redondance).</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Q4.a : « un extrait » du backlog.</td>
+<td>Extrait <code>Backlog → Epic → US-03 → critère</code> (story la plus riche : portabilité).</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Q5.c : « appliquez » alors que l'exécution est facultative.</td>
+<td>Exécution réelle (ATL 4.9 hors Eclipse) <strong>et</strong> trace d'exécution détaillée.</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Q2.1 : « au moins une donnée portable » — parmi lesquelles ?</td>
+<td>Parmi les données <strong>de cette catégorie</strong> (<code>self.data</code>).</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>M2 : deux vues ; M1 : une seule vue.</td>
+<td>Respecté en Q1. En Q4.a, M1 reçoit en plus la « carte » textuelle de la story, car les user stories ont une syntaxe concrète usuelle.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-decisions-gelees-source-unique-pour-q4b-et-q5b">2.2 Décisions gelées (source unique pour Q4.b et Q5.b)</h3>
+<p>Ces tables ont été figées <strong>avant</strong> l'écriture du backlog manuel et de l'ATL. Le backlog manuel
+(Q4.b) et les helpers ATL (Q5.b) en sont deux applications indépendantes.</p>
+<p><strong>D1 — Métamodèle cible.</strong> <code>Backlog</code>, <code>Epic</code>, <code>UserStory</code>, <code>AcceptanceCriterion</code> + énumération
+<code>Priority</code> (section 5).</p>
+<p><strong>D2/D3 — Priorité et estimation (informations non déductibles de la source).</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>RightKind</code></th>
+<th>Priorité</th>
+<th>Estimation (points)</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access</code></td>
+<td><code>High</code></td>
+<td>2</td>
+<td>droit « d'entrée », préalable à l'exercice des autres ; lecture seule</td>
+</tr>
+<tr>
+<td><code>Rectification</code></td>
+<td><code>Medium</code></td>
+<td>3</td>
+<td>modification de données, contrôles de validité</td>
+</tr>
+<tr>
+<td><code>Portability</code></td>
+<td><code>Low</code></td>
+<td>5</td>
+<td>export structuré + filtrage des données portables ; plus coûteux, moins fréquent</td>
+</tr>
+</tbody>
+</table>
+<p><strong>D4 — « je veux » / « afin de ».</strong> (Le texte de « afin de » est un infinitif : « afin de <em>que</em> … »
+serait agrammatical.)</p>
+<table>
+<thead>
+<tr>
+<th><code>RightKind</code></th>
+<th><code>want</code></th>
+<th><code>soThat</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access</code></td>
+<td>consulter mes données personnelles</td>
+<td>savoir ce qui est traité sur moi</td>
+</tr>
+<tr>
+<td><code>Rectification</code></td>
+<td>rectifier mes données personnelles inexactes</td>
+<td>garantir l’exactitude des informations me concernant</td>
+</tr>
+<tr>
+<td><code>Portability</code></td>
+<td>récupérer mes données portables dans un format structuré</td>
+<td>pouvoir les réutiliser ou les transmettre à un autre service</td>
+</tr>
+</tbody>
+</table>
+<p><strong>D5 — Critères Given / When / Then.</strong> <code>‹rôle›</code> = <code>subject.role</code> ; <code>‹données›</code> = noms des
+données de la catégorie, dans l'ordre de <code>data</code>, séparés par « , ».</p>
+<table>
+<thead>
+<tr>
+<th><code>RightKind</code></th>
+<th><code>givenClause</code></th>
+<th><code>whenClause</code></th>
+<th><code>thenClause</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Access</code></td>
+<td>un ‹rôle› authentifié</td>
+<td>il demande l’accès à ses données personnelles</td>
+<td>toutes ses données personnelles lui sont présentées : ‹toutes les données›</td>
+</tr>
+<tr>
+<td><code>Rectification</code></td>
+<td>un ‹rôle› authentifié</td>
+<td>il soumet la correction d’une de ses données personnelles</td>
+<td>la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée</td>
+</tr>
+<tr>
+<td><code>Portability</code></td>
+<td>un ‹rôle› authentifié</td>
+<td>il demande l’export de ses données personnelles</td>
+<td>seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : ‹données <code>portable = true</code>› [ (données non exportées : ‹données <code>portable = false</code>›) ]</td>
+</tr>
+</tbody>
+</table>
+<p>La mention entre crochets n'apparaît que s'il existe au moins une donnée non portable.</p>
+<p><strong>D6 — Identifiants et ordre déterministe.</strong> Les droits sont parcourus dans l'ordre
+<code>app.subjects</code>, puis <code>subject.rights</code> (références ordonnées). Le rang <em>n</em> d'un droit dans ce parcours
+donne l'identifiant <code>US-nn</code> (deux chiffres au moins) ; ce même ordre fixe <code>Epic.stories</code> et l'ordre du
+texte.</p>
+<p><strong>D7 — Format du texte.</strong> Format orienté lignes : chaque élément commence par un mot-clé indenté,
+et le texte libre s'arrête à la fin de ligne (les listes « nom, courriel » contiennent des virgules :
+la virgule ne peut pas servir de délimiteur).</p>
+<p><strong>D8 — Typographie.</strong> Apostrophe typographique ’ dans tous les textes générés, fichiers en UTF-8
+sans BOM.</p>
+<hr />
+<h2 id="3-question-1-les-quatre-niveaux-pour-mm-privacy-et-biblioville">3. Question 1 — Les quatre niveaux pour MM privacy et BiblioVille</h2>
+<p><img alt="Les quatre niveaux pour MM privacy et BiblioVille" src="../figures/q1_niveaux_privacy.svg" /></p>
+<p><strong>M3 — Ecore.</strong> L'extrait du document de référence (<code>EClass</code>, <code>EAttribute</code>, <code>EReference</code>,
+<code>eAttributes</code>, <code>eReferences</code>, <code>eReferenceType</code>) ne suffit pas à décrire MM privacy. Nous l'avons
+complété (en orange sur la figure) par :</p>
+<ul>
+<li><code>EDataType</code> et la référence <code>eAttributeType</code> (type d'un attribut : <code>EString</code>, <code>EBoolean</code>…) ;</li>
+<li><strong><code>EEnum</code></strong> (sous-classe de <code>EDataType</code>) et <strong><code>EEnumLiteral</code></strong> (composition <code>eLiterals</code>),
+  nécessaires pour <code>RightKind</code> ;</li>
+<li><code>eOpposite</code> (paire <code>rights</code> / <code>subject</code>) et les attributs <code>containment</code>, <code>lowerBound</code>,
+  <code>upperBound</code> d'<code>EReference</code> (compositions et multiplicités).</li>
+</ul>
+<p>Ecore est réflexif : chacune de ces métaclasses est elle-même une instance d'<code>EClass</code>.</p>
+<p><strong>M2 — MM privacy, deux vues.</strong> À droite, le diagramme de classes (4 classes, 1 énumération). À
+gauche, le même métamodèle en diagramme d'instances d'Ecore : <code>Application : EClass</code>,
+<code>subjects : EReference</code> (<code>containment = true</code>, <code>1..*</code>), <code>RightKind : EEnum</code> avec ses trois
+<code>EEnumLiteral</code>, <code>kind : EAttribute</code> dont l'<code>eAttributeType</code> est <code>RightKind</code>, etc. Le fichier
+<code>privacy/privacy.ecore</code> est exactement ce modèle sérialisé :</p>
+<p><em>Fichier <code>privacy/privacy.ecore</code></em></p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!-- MM privacy (M2), conforme à Ecore (M3). Commun à tous les groupes.
+     DataSubject.data est non-containment : un même type de donnée peut être
+     partagé entre catégories ; rights/subject forment une paire eOpposite. --&gt;
+&lt;ecore:EPackage xmi:version=&quot;2.0&quot; xmlns:xmi=&quot;http://www.omg.org/XMI&quot;
+    xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+    xmlns:ecore=&quot;http://www.eclipse.org/emf/2002/Ecore&quot;
+    name=&quot;privacy&quot; nsURI=&quot;http://hai919i/privacy&quot; nsPrefix=&quot;privacy&quot;&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;Application&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;name&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;subjects&quot; lowerBound=&quot;1&quot;
+        upperBound=&quot;-1&quot; eType=&quot;#//DataSubject&quot; containment=&quot;true&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;DataSubject&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;role&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;data&quot; lowerBound=&quot;1&quot;
+        upperBound=&quot;-1&quot; eType=&quot;#//PersonalData&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;rights&quot; upperBound=&quot;-1&quot;
+        eType=&quot;#//Right&quot; containment=&quot;true&quot; eOpposite=&quot;#//Right/subject&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;PersonalData&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;name&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;portable&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;Right&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;kind&quot; eType=&quot;#//RightKind&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;subject&quot; lowerBound=&quot;1&quot;
+        eType=&quot;#//DataSubject&quot; eOpposite=&quot;#//DataSubject/rights&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EEnum&quot; name=&quot;RightKind&quot;&gt;
+    &lt;eLiterals name=&quot;Access&quot;/&gt;
+    &lt;eLiterals name=&quot;Rectification&quot; value=&quot;1&quot;/&gt;
+    &lt;eLiterals name=&quot;Portability&quot; value=&quot;2&quot;/&gt;
+  &lt;/eClassifiers&gt;
+&lt;/ecore:EPackage&gt;
+</code></pre>
+<p><strong>M1 — BiblioVille, diagramme d'instances uniquement.</strong> Le domaine de la confidentialité n'a pas de
+syntaxe concrète normalisée ; une seule vue suffit (pas de notation inventée). Deux points
+méritent l'attention :</p>
+<ul>
+<li><strong><code>d1</code> et <code>d4</code> sont deux objets distincts</strong> qui portent le même nom « nom » (contrairement à
+  FitClub où <code>d_prenom</code> est partagé). Ils ne sont pas fusionnés sur la figure.</li>
+<li><code>PersonalData</code> décrit des <strong>types</strong> de données et <code>DataSubject</code> des <strong>catégories</strong> de personnes,
+  pas des individus ni des valeurs.</li>
+</ul>
+<p><em>Fichier <code>privacy/biblioville.xmi</code></em></p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!-- M1 : BiblioVille, conforme à privacy.ecore.
+     data étant non-containment, les PersonalData sont des racines du fichier
+     (d1..d5 = racines /1 à /5). d1 et d4 sont deux objets distincts. --&gt;
+&lt;xmi:XMI xmi:version=&quot;2.0&quot; xmlns:xmi=&quot;http://www.omg.org/XMI&quot;
+    xmlns:privacy=&quot;http://hai919i/privacy&quot;&gt;
+  &lt;privacy:Application name=&quot;BiblioVille&quot;&gt;
+    &lt;subjects role=&quot;abonné&quot; data=&quot;/1 /2 /3&quot;&gt;
+      &lt;rights kind=&quot;Access&quot;/&gt;
+      &lt;rights kind=&quot;Rectification&quot;/&gt;
+      &lt;rights kind=&quot;Portability&quot;/&gt;
+    &lt;/subjects&gt;
+    &lt;subjects role=&quot;bibliothécaire&quot; data=&quot;/4 /5&quot;&gt;
+      &lt;rights kind=&quot;Access&quot;/&gt;
+    &lt;/subjects&gt;
+  &lt;/privacy:Application&gt;
+  &lt;privacy:PersonalData name=&quot;nom&quot; portable=&quot;true&quot;/&gt;
+  &lt;privacy:PersonalData name=&quot;courriel&quot; portable=&quot;true&quot;/&gt;
+  &lt;privacy:PersonalData name=&quot;historique des emprunts&quot; portable=&quot;false&quot;/&gt;
+  &lt;privacy:PersonalData name=&quot;nom&quot; portable=&quot;true&quot;/&gt;
+  &lt;privacy:PersonalData name=&quot;identifiant professionnel&quot; portable=&quot;false&quot;/&gt;
+&lt;/xmi:XMI&gt;
+</code></pre>
+<p><strong>M0 — le monde réel.</strong> Léa Martin (une abonnée) obtient l'export de son nom et de son courriel,
+sans son historique d'emprunts ; elle corrige son courriel ; Paul Durand (un bibliothécaire)
+consulte ses données. <strong>La flèche « représente » n'est pas une instanciation</strong> : <code>s1</code> représente
+l'<em>ensemble</em> des abonnés, <code>d2</code> le <em>type</em> « courriel » et non la valeur <code>lea.martin@exemple.fr</code>. Le
+modèle M1 abstrait donc deux fois la réalité (classification des personnes et des données).</p>
+<hr />
+<h2 id="4-question-2-contraintes-ocl-sur-mm-privacy">4. Question 2 — Contraintes OCL sur MM privacy</h2>
+<p>Les trois contraintes ont pour contexte <code>DataSubject</code> (catégorie de personnes) :</p>
+<p><em>Fichier <code>privacy/privacy.use</code></em></p>
+<pre><code class="language-ocl">constraints
+
+-- Q2.1 Si une catégorie de personne possède un droit de portabilité,
+--      alors elle a au moins une donnée portable.
+context DataSubject
+  inv PortabiliteImpliqueDonneePortable:
+    self.rights-&gt;exists(r | r.kind = RightKind::Portability)
+      implies self.data-&gt;exists(d | d.portable)
+
+-- Q2.2 Les données personnelles d'une catégorie de personne ont toutes
+--      des noms distincts (portée : la catégorie, pas l'application).
+context DataSubject
+  inv NomsDeDonneesDistincts:
+    self.data-&gt;isUnique(d | d.name)
+
+-- Q2.3 Une catégorie de personne ne possède pas deux droits de même type.
+context DataSubject
+  inv DroitsDeTypesDistincts:
+    self.rights-&gt;isUnique(r | r.kind)
+</code></pre>
+<p><strong>Points d'attention.</strong></p>
+<ul>
+<li><strong>Q2.1 est une implication, pas une équivalence</strong> : dans BiblioVille, le bibliothécaire a une
+  donnée portable (« nom ») sans posséder le droit Portability, ce qui est parfaitement licite.</li>
+<li><strong>Portée de Q2.2</strong> : l'unicité est <em>par catégorie</em>. Une version globale
+  <code>PersonalData.allInstances()-&gt;isUnique(d | d.name)</code> serait <strong>fausse</strong> sur BiblioVille (deux objets
+  « nom » dans deux catégories) — nous l'avons vérifié.</li>
+<li><code>RightKind::Portability</code> (un <strong>type de droit</strong>) n'est pas <code>PersonalData.portable</code> (une <strong>propriété
+  de donnée</strong>) : Q2.1 relie précisément les deux.</li>
+<li>Traduction en USE : les extrémités d'association <code>app</code> et <code>owners</code> sont techniques (USE impose
+  des associations navigables dans les deux sens) ; <code>ordered</code> reproduit l'ordre des références
+  Ecore.</li>
+</ul>
+<p><strong>Validation dans USE.</strong> BiblioVille (<code>privacy/biblioville.soil</code>) satisfait les trois invariants ;
+chaque contre-exemple viole <strong>exactement</strong> l'invariant visé :</p>
+<table>
+<thead>
+<tr>
+<th>Test (<code>privacy/tests/</code>)</th>
+<th>Modification de BiblioVille</th>
+<th>Résultat attendu et obtenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0_biblioville_valide.cmd</code></td>
+<td>aucune</td>
+<td>3 invariants OK ; variante globale de Q2.2 = <code>false</code></td>
+</tr>
+<tr>
+<td><code>t1_cx_portabilite.cmd</code> (étape 1)</td>
+<td>Portability ajouté à <code>s2</code></td>
+<td>3 OK (d4 « nom » est portable : l'implication reste vraie)</td>
+</tr>
+<tr>
+<td><code>t1_cx_portabilite.cmd</code> (étape 2)</td>
+<td>+ <code>d4.portable := false</code></td>
+<td>seule <code>PortabiliteImpliqueDonneePortable</code> échoue</td>
+</tr>
+<tr>
+<td><code>t2_cx_noms.cmd</code></td>
+<td><code>d2.name := 'nom'</code></td>
+<td>seule <code>NomsDeDonneesDistincts</code> échoue</td>
+</tr>
+<tr>
+<td><code>t3_cx_droits.cmd</code></td>
+<td>second droit Access pour <code>s1</code></td>
+<td>seule <code>DroitsDeTypesDistincts</code> échoue</td>
+</tr>
+</tbody>
+</table>
+<p>Extrait de la sortie USE sur BiblioVille :</p>
+<pre><code class="language-text">checking invariant (1) `DataSubject::DroitsDeTypesDistincts': OK.
+checking invariant (2) `DataSubject::NomsDeDonneesDistincts': OK.
+checking invariant (3) `DataSubject::PortabiliteImpliqueDonneePortable': OK.
+checked 3 invariants in 0.039s, 0 failures.
+</code></pre>
+<hr />
+<h2 id="5-question-3-le-metamodele-des-user-stories">5. Question 3 — Le métamodèle des user stories</h2>
+<h3 id="51-q3a-concepts-et-relations">5.1 Q3.a — Concepts et relations</h3>
+<p><img alt="MM user stories" src="../figures/q3_mm_userstories.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Facette</th>
+<th>Concept</th>
+<th>Attributs</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Organisation</td>
+<td><code>Backlog</code></td>
+<td><code>name : String</code></td>
+<td>racine ; regroupe des epics</td>
+</tr>
+<tr>
+<td>Organisation</td>
+<td><code>Epic</code></td>
+<td><code>title : String</code></td>
+<td>regroupe des stories d'un même thème</td>
+</tr>
+<tr>
+<td>Expression</td>
+<td><code>UserStory</code></td>
+<td><code>id : String</code></td>
+<td>identifiant stable <code>US-nn</code> (traçabilité, ordre du texte)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>role : String</code></td>
+<td>« En tant que … »</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>want : String</code></td>
+<td>« je veux … »</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>soThat : String</code></td>
+<td>« afin de … »</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>priority : Priority</code></td>
+<td>priorité (non déductible de la source : table D2)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>estimate : Integer</code></td>
+<td>estimation en points (table D3)</td>
+</tr>
+<tr>
+<td>Expression</td>
+<td><code>Priority</code> (énumération)</td>
+<td><code>High</code>, <code>Medium</code>, <code>Low</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><code>AcceptanceCriterion</code></td>
+<td><code>givenClause</code>, <code>whenClause</code>, <code>thenClause : String</code></td>
+<td>critère Given / When / Then</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>Nature</th>
+<th>Multiplicité</th>
+<th>Commentaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Backlog.epics</code></td>
+<td>composition, ordonnée</td>
+<td><code>0..*</code></td>
+<td>un epic appartient à au plus un backlog</td>
+</tr>
+<tr>
+<td><code>Epic.stories</code></td>
+<td>composition, ordonnée</td>
+<td><code>0..*</code></td>
+<td>« epic non vide » porté par l'OCL (C3)</td>
+</tr>
+<tr>
+<td><code>UserStory.criteria</code></td>
+<td>composition, ordonnée</td>
+<td><code>0..*</code></td>
+<td>« au moins un critère » porté par l'OCL (C1)</td>
+</tr>
+<tr>
+<td><code>UserStory.priority</code></td>
+<td>attribut typé par l'énumération</td>
+<td><code>1</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Choix justifiés.</strong></p>
+<ul>
+<li><strong>Compositions</strong> : la suppression d'un backlog supprime ses epics, stories et critères (cycle de
+  vie partagé), ce qui correspond à l'arbre du texte de Q6.</li>
+<li><strong>Multiplicités <code>0..*</code> + OCL</strong> (A6) : on évite de dire deux fois la même chose ; les invariants
+  sont des contraintes nommées, testables et signalées individuellement par USE.</li>
+<li><strong><code>role</code> est une chaîne</strong>, sans référence vers <code>DataSubject</code> : MM user stories reste indépendant de
+  MM privacy (réutilisable pour d'autres backlogs).</li>
+<li><strong>Noms <code>givenClause</code>/<code>whenClause</code>/<code>thenClause</code></strong> : <code>then</code> est un mot-clé d'OCL (<code>if … then …</code>) et
+  d'ATL.</li>
+<li><strong>Références ordonnées</strong> (défaut Ecore, <code>ordered</code> en USE) : nécessaires à une sortie textuelle
+  déterministe.</li>
+<li><strong><code>priority</code> est <code>unsettable</code></strong> dans l'Ecore : <code>High</code> est le premier littéral, donc la valeur par
+  défaut qu'EMF ne sérialise pas ; avec <code>unsettable</code>, une priorité affectée est toujours écrite et
+  « non renseignée » se distingue de <code>High</code>.</li>
+</ul>
+<p><em>Fichier <code>userstories/userstories.ecore</code></em></p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!-- MM user stories (M2), conforme à Ecore (M3).
+     Facettes : organisation (Backlog, Epic), expression (UserStory, Priority),
+     validation (AcceptanceCriterion). Références ordonnées (défaut Ecore).
+     priority est &quot;unsettable&quot; : une priorité non renseignée se distingue de
+     High (premier littéral, donc valeur par défaut non sérialisée sinon). --&gt;
+&lt;ecore:EPackage xmi:version=&quot;2.0&quot; xmlns:xmi=&quot;http://www.omg.org/XMI&quot;
+    xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+    xmlns:ecore=&quot;http://www.eclipse.org/emf/2002/Ecore&quot;
+    name=&quot;userstories&quot; nsURI=&quot;http://hai919i/userstories&quot; nsPrefix=&quot;us&quot;&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;Backlog&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;name&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;epics&quot; upperBound=&quot;-1&quot;
+        eType=&quot;#//Epic&quot; containment=&quot;true&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;Epic&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;title&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;stories&quot; upperBound=&quot;-1&quot;
+        eType=&quot;#//UserStory&quot; containment=&quot;true&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;UserStory&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;id&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;role&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;want&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;soThat&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;priority&quot; eType=&quot;#//Priority&quot;
+        unsettable=&quot;true&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;estimate&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EReference&quot; name=&quot;criteria&quot; upperBound=&quot;-1&quot;
+        eType=&quot;#//AcceptanceCriterion&quot; containment=&quot;true&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EClass&quot; name=&quot;AcceptanceCriterion&quot;&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;givenClause&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;whenClause&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+    &lt;eStructuralFeatures xsi:type=&quot;ecore:EAttribute&quot; name=&quot;thenClause&quot;
+        eType=&quot;ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString&quot;/&gt;
+  &lt;/eClassifiers&gt;
+  &lt;eClassifiers xsi:type=&quot;ecore:EEnum&quot; name=&quot;Priority&quot;&gt;
+    &lt;eLiterals name=&quot;High&quot;/&gt;
+    &lt;eLiterals name=&quot;Medium&quot; value=&quot;1&quot;/&gt;
+    &lt;eLiterals name=&quot;Low&quot; value=&quot;2&quot;/&gt;
+  &lt;/eClassifiers&gt;
+&lt;/ecore:EPackage&gt;
+</code></pre>
+<h3 id="52-q3b-contraintes-de-bonne-formation">5.2 Q3.b — Contraintes de bonne formation</h3>
+<p><em>Fichier <code>userstories/userstories.use</code></em></p>
+<pre><code class="language-ocl">constraints
+
+-- C1 : toute story a au moins un critère d'acceptation
+context UserStory
+  inv AuMoinsUnCritere:
+    self.criteria-&gt;notEmpty()
+
+-- C2 : toute story possède une estimation strictement positive
+context UserStory
+  inv EstimationStrictementPositive:
+    self.estimate.isDefined() and self.estimate &gt; 0
+
+-- C3 : un epic n'est pas vide
+context Epic
+  inv EpicNonVide:
+    self.stories-&gt;notEmpty()
+
+-- C4 : dans un backlog, les identifiants de stories sont uniques
+--      (garantit un ordre total pour la production du texte, Q6.c)
+context Backlog
+  inv IdentifiantsUniques:
+    self.epics.stories-&gt;isUnique(s | s.id)
+</code></pre>
+<p>C2 teste aussi <code>isDefined()</code> : une estimation absente (cas de la règle illustrative de Q5.a) doit
+violer l'invariant. C4 garantit un ordre total des stories pour la M2T.</p>
+<p><strong>Validation dans USE</strong> (<code>userstories/tests/</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Contenu</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0_oracle_valide.cmd</code></td>
+<td>backlog manuel (Q4.b)</td>
+<td>4 invariants OK, 4 stories, 4 critères</td>
+</tr>
+<tr>
+<td><code>t1_contre_exemples.cmd</code></td>
+<td>epic vide, story sans critère et d'estimation 0, identifiant dupliqué</td>
+<td>les 4 invariants échouent, chacun sur l'objet fautif</td>
+</tr>
+<tr>
+<td><code>t2_sortie_subject2story.cmd</code></td>
+<td>sortie de la règle illustrative de Q5.a</td>
+<td>C1 et C2 échouent</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-question-4-les-quatre-niveaux-pour-les-user-stories">6. Question 4 — Les quatre niveaux pour les user stories</h2>
+<h3 id="61-q4a-niveaux-m3-a-m1">6.1 Q4.a — Niveaux M3 à M1</h3>
+<p><img alt="Niveaux M3–M1 pour les user stories" src="../figures/q4a_niveaux_userstories.svg" /></p>
+<p>M3 est le <strong>même</strong> extrait complété d'Ecore qu'en Q1 (<code>EEnum</code>/<code>EEnumLiteral</code> servent ici pour
+<code>Priority</code>, <code>EDataType</code> pour <code>EString</code>/<code>EInt</code>). M2 présente MM user stories en diagramme de classes et
+en diagramme d'instances d'Ecore. M1 montre l'extrait <code>b → e → us3 → c3</code>, qui est <strong>littéralement</strong>
+une partie du backlog complet de Q4.b, accompagné de sa syntaxe concrète usuelle (la « carte » de
+story, produite par la M2T de Q6).</p>
+<h3 id="62-q4b-backlog-complet-ecrit-a-la-main-oracle">6.2 Q4.b — Backlog complet écrit à la main (oracle)</h3>
+<p>Obtenu en appliquant <strong>mécaniquement</strong> les tables D2 à D6 aux droits r1–r4, dans l'ordre D6, sans
+regarder la transformation :</p>
+<table>
+<thead>
+<tr>
+<th>Objet</th>
+<th>Classe</th>
+<th>Valeurs et liens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b</code></td>
+<td>Backlog</td>
+<td>name = "Backlog RGPD – BiblioVille" ; epics = {e}</td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td>Epic</td>
+<td>title = "Droits des personnes concernées – BiblioVille" ; stories = {us1, us2, us3, us4}</td>
+</tr>
+<tr>
+<td><code>us1</code></td>
+<td>UserStory</td>
+<td>id = "US-01" ; role = "abonné" ; want = "consulter mes données personnelles" ; soThat = "savoir ce qui est traité sur moi" ; priority = High ; estimate = 2 ; criteria = {c1}</td>
+</tr>
+<tr>
+<td><code>c1</code></td>
+<td>AcceptanceCriterion</td>
+<td>givenClause = "un abonné authentifié" ; whenClause = "il demande l’accès à ses données personnelles" ; thenClause = "toutes ses données personnelles lui sont présentées : nom, courriel, historique des emprunts"</td>
+</tr>
+<tr>
+<td><code>us2</code></td>
+<td>UserStory</td>
+<td>id = "US-02" ; role = "abonné" ; want = "rectifier mes données personnelles inexactes" ; soThat = "garantir l’exactitude des informations me concernant" ; priority = Medium ; estimate = 3 ; criteria = {c2}</td>
+</tr>
+<tr>
+<td><code>c2</code></td>
+<td>AcceptanceCriterion</td>
+<td>givenClause = "un abonné authentifié" ; whenClause = "il soumet la correction d’une de ses données personnelles" ; thenClause = "la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée"</td>
+</tr>
+<tr>
+<td><code>us3</code></td>
+<td>UserStory</td>
+<td>id = "US-03" ; role = "abonné" ; want = "récupérer mes données portables dans un format structuré" ; soThat = "pouvoir les réutiliser ou les transmettre à un autre service" ; priority = Low ; estimate = 5 ; criteria = {c3}</td>
+</tr>
+<tr>
+<td><code>c3</code></td>
+<td>AcceptanceCriterion</td>
+<td>givenClause = "un abonné authentifié" ; whenClause = "il demande l’export de ses données personnelles" ; thenClause = "seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : nom, courriel (données non exportées : historique des emprunts)"</td>
+</tr>
+<tr>
+<td><code>us4</code></td>
+<td>UserStory</td>
+<td>id = "US-04" ; role = "bibliothécaire" ; want = "consulter mes données personnelles" ; soThat = "savoir ce qui est traité sur moi" ; priority = High ; estimate = 2 ; criteria = {c4}</td>
+</tr>
+<tr>
+<td><code>c4</code></td>
+<td>AcceptanceCriterion</td>
+<td>givenClause = "un bibliothécaire authentifié" ; whenClause = "il demande l’accès à ses données personnelles" ; thenClause = "toutes ses données personnelles lui sont présentées : nom, identifiant professionnel"</td>
+</tr>
+</tbody>
+</table>
+<p>Soit 4 stories (une par <code>Right</code>) et 4 critères. US-03 cite <strong>uniquement</strong> nom et courriel
+(<code>portable = true</code>) et mentionne l'exclusion de l'historique des emprunts. Ce backlog est écrit en
+SOIL (<code>userstories/backlog_manuel.soil</code>) et respecte les 4 invariants de Q3.b dans USE ; sa forme EMF
+<code>backlog_manuel.xmi</code> en est dérivée.</p>
+<h3 id="63-q4c-quest-ce-que-m0-pour-des-user-stories">6.3 Q4.c — Qu'est-ce que M0 pour des user stories ?</h3>
+<p>Pour le modèle de confidentialité, M0 existe avant le modèle : la bibliothèque traite déjà les
+données de Léa, et le modèle M1 la <strong>décrit</strong> (modèle <em>de</em> la réalité). Un backlog, lui, est un
+modèle <strong>prescriptif</strong> (modèle <em>pour</em> une réalité) : il décrit un logiciel qui n'existe pas encore.
+Plusieurs candidats au rôle de M0 se présentent :</p>
+<ol>
+<li><strong>Les besoins réels des parties prenantes</strong>, c'est-à-dire ce que Léa ou Paul attendent, plus
+   l'obligation légale qui en découle. Mais c'est une réalité intentionnelle, en partie implicite
+   et non observable directement.</li>
+<li><strong>Le comportement futur du système</strong> : le jour où Léa clique sur « exporter » et reçoit un fichier
+   avec son nom et son courriel. C'est le candidat le plus « réel », et c'est exactement ce que
+   vérifient les critères d'acceptation : un <em>Given/When/Then</em> est un scénario de test exécuté sur
+   ce M0. La flèche « représente » devient alors une relation de <strong>satisfaction</strong> vérifiée <em>a
+   posteriori</em> (le système réalise-t-il la story ?), et non une description <em>a priori</em>.</li>
+<li><strong>Le travail de l'équipe</strong> (cartes, conversations, sprint). Les « 3C » de Jeffries (<em>Card,
+   Conversation, Confirmation</em>) rappellent que la story n'est qu'un aide-mémoire d'une conversation
+   réelle.</li>
+</ol>
+<p>Dans notre chaîne, le backlog est de plus <strong>dérivé</strong> d'un autre modèle M1 : son rapport au réel
+passe par le modèle de confidentialité (BiblioVille), lui-même représentant la bibliothèque. La
+relation « représente » est donc indirecte.</p>
+<p><strong>Conclusion.</strong> Les niveaux M1–M3 tiennent parfaitement (le backlog est conforme à MM user stories,
+lui-même conforme à Ecore). L'analogie se fragilise au niveau M0 : il est multiple, futur et
+intentionnel, et la flèche « représente » change de sens (prescription vérifiée par test plutôt que
+description). Nous retrouvons la même difficulté en Q6.b pour le texte du backlog.</p>
+<hr />
+<h2 id="7-question-5-transformation-modele-a-modele-en-atl">7. Question 5 — Transformation modèle-à-modèle en ATL</h2>
+<h3 id="71-q5a-la-notion-de-regle">7.1 Q5.a — La notion de règle</h3>
+<pre><code class="language-atl">rule Subject2Story {
+  from s : Privacy!DataSubject
+  to   u : US!UserStory (
+         role   &lt;- s.role,
+         want   &lt;- 'consulter mes données personnelles',
+         soThat &lt;- 'je sais ce qui est traité'
+       )
+}
+</code></pre>
+<p>Une <strong>règle <em>matched</em></strong> ATL associe un motif source à un motif cible :</p>
+<ul>
+<li><strong>Motif source</strong> (<code>from</code>) : <code>s : Privacy!DataSubject</code>, une variable typée par une classe du
+  métamodèle source, ici <strong>sans garde</strong> (toutes les instances de <code>DataSubject</code> correspondent).</li>
+<li><strong>Motif cible</strong> (<code>to</code>) : <code>u : US!UserStory</code>, un élément à créer, typé par une classe du métamodèle
+  cible.</li>
+<li><strong>Bindings</strong> (<code>propriété &lt;- expression OCL</code>) : <code>role &lt;- s.role</code> est une <strong>navigation</strong> dans le
+  modèle source ; <code>want</code> et <code>soThat</code> reçoivent des <strong>constantes</strong>.</li>
+</ul>
+<p><strong>Ce que la règle produit.</strong> Le moteur exécute la règle <strong>une fois par élément source
+correspondant</strong>, sans ordre imposé, et mémorise un lien de trace <code>s ↦ u</code>. Sur BiblioVille, elle crée
+<strong>2</strong> stories : « abonné » et « bibliothécaire », avec le même « je veux ».</p>
+<p><strong>Pourquoi elle est incomplète</strong> (et nous l'avons vérifié dans USE, test
+<code>t2_sortie_subject2story.cmd</code>) :</p>
+<ul>
+<li>elle crée une story par <strong>catégorie</strong> et non par <strong>droit</strong> : l'abonné, qui a 3 droits, n'obtient
+  qu'une story, et le texte ne dépend pas du type de droit ;</li>
+<li>aucun critère d'acceptation : l'invariant C1 est violé ;</li>
+<li>ni priorité ni estimation : l'invariant C2 est violé ;</li>
+<li>les stories ne sont rattachées à aucun epic ni backlog (aucune organisation) ;</li>
+<li>« afin de je sais … » est agrammatical.</li>
+</ul>
+<h3 id="72-q5b-la-transformation-privacy2backlog">7.2 Q5.b — La transformation <code>privacy2backlog</code></h3>
+<p><strong>Conception.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Élément source</th>
+<th>Règle</th>
+<th>Éléments cibles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Application</code></td>
+<td><code>Application2Backlog</code></td>
+<td>un <code>Backlog</code> contenant un <code>Epic</code></td>
+</tr>
+<tr>
+<td><code>Right</code> (<code>kind = Access</code>)</td>
+<td><code>Access2Story</code> <em>extends</em> <code>Right2Story</code></td>
+<td>une <code>UserStory</code> + un <code>AcceptanceCriterion</code></td>
+</tr>
+<tr>
+<td><code>Right</code> (<code>kind = Rectification</code>)</td>
+<td><code>Rectification2Story</code> <em>extends</em> <code>Right2Story</code></td>
+<td>idem</td>
+</tr>
+<tr>
+<td><code>Right</code> (<code>kind = Portability</code>)</td>
+<td><code>Portability2Story</code> <em>extends</em> <code>Right2Story</code></td>
+<td>idem</td>
+</tr>
+<tr>
+<td><code>DataSubject</code>, <code>PersonalData</code></td>
+<td>aucune règle</td>
+<td>(consultés par navigation dans les helpers)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Une règle par type de droit, avec garde</strong> : les gardes <code>kind = #Access</code>, <code>#Rectification</code>,
+  <code>#Portability</code> sont <strong>exclusives et exhaustives</strong> (exactement un littéral par droit), donc chaque
+  <code>Right</code> est transformé une et une seule fois (deux règles correspondant au même élément
+  provoqueraient une erreur d'exécution). La partie commune (identifiant, rôle, priorité,
+  estimation, « étant donné ») est factorisée dans la <strong>règle abstraite</strong> <code>Right2Story</code>.</li>
+<li><strong>Résolution implicite</strong> : <code>stories &lt;- thisModule.orderedRights</code> affecte une séquence de <code>Right</code> ;
+  ATL la remplace par les éléments cibles correspondants. C'est le <strong>premier</strong> élément du motif
+  cible (<code>u : UserStory</code>, avant <code>c</code>) qui est retenu, d'où l'ordre des éléments <code>to</code>.</li>
+<li><strong>Helpers</strong> : <code>orderedRights</code> et <code>storyId</code> (D6) ; <code>portableData</code>, <code>nonPortableData</code>,
+  <code>joinNames</code> et <code>exclusionNote</code> (filtrage <code>portable = true</code> pour la portabilité, sans séparateur
+  en tête) ; <code>priority</code> et <code>estimate</code> (tables D2/D3, une seule source).</li>
+<li>Littéraux d'énumération : <code>#Access</code> en ATL, <code>RightKind::Access</code> en OCL/USE.</li>
+</ul>
+<p><em>Fichier <code>atl/privacy2backlog.atl</code></em></p>
+<pre><code class="language-atl">-- @atlcompiler atl2006
+-- @nsURI Privacy=http://hai919i/privacy
+-- @nsURI US=http://hai919i/userstories
+-- =====================================================================
+-- Q5.b : transformation M2M privacy2backlog (MM privacy -&gt; MM user stories)
+-- HAI919I - TP &quot;Du RGPD aux user stories&quot; - application BiblioVille
+--
+-- Principe :
+--  * Application  -&gt; un Backlog contenant un Epic (organisation minimale) ;
+--  * Right        -&gt; une UserStory + un AcceptanceCriterion
+--                    (une règle concrète par RightKind, gardes exclusives
+--                    et exhaustives, partie commune factorisée dans la
+--                    règle abstraite Right2Story) ;
+--  * DataSubject, PersonalData : pas de règle, consultés par navigation.
+-- Les informations non déductibles de la source (priorité, estimation,
+-- identifiant) suivent les tables de décision D2, D3, D6 du rapport, les
+-- mêmes que pour le backlog écrit à la main (Q4.b).
+-- =====================================================================
+module privacy2backlog;
+create OUT : US from IN : Privacy;
+
+-- ---------------------------------------------------------------------
+-- Helpers : ordre déterministe et identifiants (table D6)
+-- ---------------------------------------------------------------------
+
+-- L'application source (une seule par modèle)
+helper def : application : Privacy!Application =
+    Privacy!Application.allInstances()-&gt;asSequence()-&gt;first();
+
+-- Tous les droits, dans l'ordre : subjects, puis rights de chaque subject
+helper def : orderedRights : Sequence(Privacy!Right) =
+    thisModule.application.subjects-&gt;collect(s | s.rights)-&gt;flatten();
+
+-- Identifiant &quot;US-nn&quot; = rang du droit dans orderedRights, sur 2 chiffres
+helper context Privacy!Right def : storyId : String =
+    let n : Integer = thisModule.orderedRights-&gt;indexOf(self) in
+    'US-' + (if n &lt; 10 then '0' else '' endif) + n.toString();
+
+-- ---------------------------------------------------------------------
+-- Helpers : données personnelles (portable = true / false)
+-- ---------------------------------------------------------------------
+
+helper context Privacy!DataSubject def : portableData : Sequence(Privacy!PersonalData) =
+    self.data-&gt;select(d | d.portable);
+
+helper context Privacy!DataSubject def : nonPortableData : Sequence(Privacy!PersonalData) =
+    self.data-&gt;reject(d | d.portable);
+
+-- &quot;nom, courriel, ...&quot; (sans séparateur en tête)
+helper def : joinNames(ds : Sequence(Privacy!PersonalData)) : String =
+    ds-&gt;iterate(d; acc : String = '' |
+        if acc = '' then d.name else acc + ', ' + d.name endif);
+
+-- &quot; (données non exportées : ...)&quot; ou '' s'il n'y en a aucune
+helper context Privacy!DataSubject def : exclusionNote : String =
+    if self.nonPortableData-&gt;isEmpty() then ''
+    else ' (données non exportées : ' + thisModule.joinNames(self.nonPortableData) + ')'
+    endif;
+
+-- ---------------------------------------------------------------------
+-- Helpers : tables d'attribution D2 (priorité) et D3 (estimation)
+-- ---------------------------------------------------------------------
+
+helper context Privacy!Right def : priority : US!Priority =
+    if self.kind = #Access then #High
+    else if self.kind = #Rectification then #Medium
+    else #Low endif endif;
+
+helper context Privacy!Right def : estimate : Integer =
+    if self.kind = #Access then 2
+    else if self.kind = #Rectification then 3
+    else 5 endif endif;
+
+-- ---------------------------------------------------------------------
+-- Règles
+-- ---------------------------------------------------------------------
+
+-- Organisation : un Backlog contenant un Epic, qui regroupe toutes les
+-- stories (résolution implicite Right -&gt; UserStory, dans l'ordre D6).
+rule Application2Backlog {
+    from
+        a : Privacy!Application
+    to
+        b : US!Backlog (
+            name &lt;- 'Backlog RGPD – ' + a.name,
+            epics &lt;- Sequence{e}
+        ),
+        e : US!Epic (
+            title &lt;- 'Droits des personnes concernées – ' + a.name,
+            stories &lt;- thisModule.orderedRights
+        )
+}
+
+-- Partie commune à toutes les stories. u est le PREMIER élément cible :
+-- c'est lui que la résolution implicite associe à un Right.
+abstract rule Right2Story {
+    from
+        r : Privacy!Right
+    to
+        u : US!UserStory (
+            id &lt;- r.storyId,
+            role &lt;- r.subject.role,
+            priority &lt;- r.priority,
+            estimate &lt;- r.estimate,
+            criteria &lt;- Sequence{c}
+        ),
+        c : US!AcceptanceCriterion (
+            givenClause &lt;- 'un ' + r.subject.role + ' authentifié'
+        )
+}
+
+rule Access2Story extends Right2Story {
+    from
+        r : Privacy!Right (r.kind = #Access)
+    to
+        u : US!UserStory (
+            want &lt;- 'consulter mes données personnelles',
+            soThat &lt;- 'savoir ce qui est traité sur moi'
+        ),
+        c : US!AcceptanceCriterion (
+            whenClause &lt;- 'il demande l’accès à ses données personnelles',
+            thenClause &lt;- 'toutes ses données personnelles lui sont présentées : '
+                + thisModule.joinNames(r.subject.data)
+        )
+}
+
+rule Rectification2Story extends Right2Story {
+    from
+        r : Privacy!Right (r.kind = #Rectification)
+    to
+        u : US!UserStory (
+            want &lt;- 'rectifier mes données personnelles inexactes',
+            soThat &lt;- 'garantir l’exactitude des informations me concernant'
+        ),
+        c : US!AcceptanceCriterion (
+            whenClause &lt;- 'il soumet la correction d’une de ses données personnelles',
+            thenClause &lt;- 'la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée'
+        )
+}
+
+-- Portabilité : seules les données portable = true sont exportées
+-- (RightKind::Portability = type de droit ; PersonalData.portable = propriété
+-- d'une donnée).
+rule Portability2Story extends Right2Story {
+    from
+        r : Privacy!Right (r.kind = #Portability)
+    to
+        u : US!UserStory (
+            want &lt;- 'récupérer mes données portables dans un format structuré',
+            soThat &lt;- 'pouvoir les réutiliser ou les transmettre à un autre service'
+        ),
+        c : US!AcceptanceCriterion (
+            whenClause &lt;- 'il demande l’export de ses données personnelles',
+            thenClause &lt;- 'seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : '
+                + thisModule.joinNames(r.subject.portableData)
+                + r.subject.exclusionNote
+        )
+}
+</code></pre>
+<h3 id="73-q5c-application-et-verification">7.3 Q5.c — Application et vérification</h3>
+<p><strong>Exécution.</strong> La transformation a été compilée (compilateur ATL2006) et exécutée sur la machine
+virtuelle EMFVM d'<strong>ATL 4.9</strong>, hors Eclipse, grâce au lanceur <code>outils/atl-runner</code> (voir annexe A).
+Deux problèmes techniques ont été rencontrés et corrigés :</p>
+<ol>
+<li><strong>Encodage</strong> : ATL 4.9 écrit le fichier <code>.asm</code> avec le jeu de caractères par défaut de la JVM
+   (UTF-8 depuis Java 18, JEP 400) mais déclare <code>ISO-8859-1</code> dans l'en-tête : les littéraux
+   accentués étaient relus doublement encodés (« donnÃ©es »). Le lanceur aligne l'en-tête sur
+   l'encodage réel.</li>
+<li><strong>Valeur par défaut</strong> : EMF ne sérialisait pas <code>priority = High</code> (premier littéral, valeur par
+   défaut) ; d'où <code>unsettable = true</code> sur <code>priority</code> (section 5.1).</li>
+</ol>
+<p><strong>Trace d'exécution.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Règle déclenchée</th>
+<th>Élément source</th>
+<th>Garde</th>
+<th>Éléments créés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Application2Backlog</code></td>
+<td><code>app</code></td>
+<td>—</td>
+<td><code>Backlog</code> « Backlog RGPD – BiblioVille », <code>Epic</code></td>
+</tr>
+<tr>
+<td><code>Access2Story</code></td>
+<td><code>r1</code> (s1, Access)</td>
+<td>vraie</td>
+<td><code>US-01</code> + critère</td>
+</tr>
+<tr>
+<td><code>Rectification2Story</code></td>
+<td><code>r2</code> (s1, Rectification)</td>
+<td>vraie</td>
+<td><code>US-02</code> + critère</td>
+</tr>
+<tr>
+<td><code>Portability2Story</code></td>
+<td><code>r3</code> (s1, Portability)</td>
+<td>vraie</td>
+<td><code>US-03</code> + critère</td>
+</tr>
+<tr>
+<td><code>Access2Story</code></td>
+<td><code>r4</code> (s2, Access)</td>
+<td>vraie</td>
+<td><code>US-04</code> + critère</td>
+</tr>
+</tbody>
+</table>
+<p>Phase de résolution : <code>orderedRights = Sequence{r1, r2, r3, r4}</code> donne
+<code>e.stories = Sequence{US-01, US-02, US-03, US-04}</code>, avec <code>b.epics = Sequence{e}</code> et
+<code>u.criteria = Sequence{c}</code>. Au total, 10 objets cibles. Pour US-03,
+<code>portableData = Sequence{d1, d2}</code> et <code>nonPortableData = Sequence{d3}</code>.</p>
+<p><strong>Modèle cible obtenu</strong> (<code>atl/backlog_atl.xmi</code>, tel que produit par ATL) :</p>
+<p><em>Fichier <code>atl/backlog_atl.xmi</code></em></p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;us:Backlog xmi:version=&quot;2.0&quot; xmlns:xmi=&quot;http://www.omg.org/XMI&quot; xmlns:us=&quot;http://hai919i/userstories&quot; name=&quot;Backlog RGPD – BiblioVille&quot;&gt;
+  &lt;epics title=&quot;Droits des personnes concernées – BiblioVille&quot;&gt;
+    &lt;stories id=&quot;US-01&quot; role=&quot;abonné&quot; want=&quot;consulter mes données personnelles&quot; soThat=&quot;savoir ce qui est traité sur moi&quot; priority=&quot;High&quot; estimate=&quot;2&quot;&gt;
+      &lt;criteria givenClause=&quot;un abonné authentifié&quot; whenClause=&quot;il demande l’accès à ses données personnelles&quot; thenClause=&quot;toutes ses données personnelles lui sont présentées : nom, courriel, historique des emprunts&quot;/&gt;
+    &lt;/stories&gt;
+    &lt;stories id=&quot;US-02&quot; role=&quot;abonné&quot; want=&quot;rectifier mes données personnelles inexactes&quot; soThat=&quot;garantir l’exactitude des informations me concernant&quot; priority=&quot;Medium&quot; estimate=&quot;3&quot;&gt;
+      &lt;criteria givenClause=&quot;un abonné authentifié&quot; whenClause=&quot;il soumet la correction d’une de ses données personnelles&quot; thenClause=&quot;la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée&quot;/&gt;
+    &lt;/stories&gt;
+    &lt;stories id=&quot;US-03&quot; role=&quot;abonné&quot; want=&quot;récupérer mes données portables dans un format structuré&quot; soThat=&quot;pouvoir les réutiliser ou les transmettre à un autre service&quot; priority=&quot;Low&quot; estimate=&quot;5&quot;&gt;
+      &lt;criteria givenClause=&quot;un abonné authentifié&quot; whenClause=&quot;il demande l’export de ses données personnelles&quot; thenClause=&quot;seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : nom, courriel (données non exportées : historique des emprunts)&quot;/&gt;
+    &lt;/stories&gt;
+    &lt;stories id=&quot;US-04&quot; role=&quot;bibliothécaire&quot; want=&quot;consulter mes données personnelles&quot; soThat=&quot;savoir ce qui est traité sur moi&quot; priority=&quot;High&quot; estimate=&quot;2&quot;&gt;
+      &lt;criteria givenClause=&quot;un bibliothécaire authentifié&quot; whenClause=&quot;il demande l’accès à ses données personnelles&quot; thenClause=&quot;toutes ses données personnelles lui sont présentées : nom, identifiant professionnel&quot;/&gt;
+    &lt;/stories&gt;
+  &lt;/epics&gt;
+&lt;/us:Backlog&gt;
+</code></pre>
+<p><strong>Vérifications</strong> (automatisées par <code>verif/verifier.py</code>) :</p>
+<ul>
+<li>le modèle cible, converti en SOIL (<code>atl/backlog_atl.soil</code>), <strong>respecte les 4 invariants</strong> de
+  Q3.b dans USE, sans erreur de structure ;</li>
+<li><strong>il est identique à l'oracle de Q4.b</strong>, attribut par attribut et dans le même ordre (comparaison
+  des modèles chargés). Les deux fichiers XMI <code>backlog_atl.xmi</code> et <code>backlog_manuel.xmi</code> sont même
+  identiques ligne à ligne ;</li>
+<li><strong>généralité</strong> : la même transformation, appliquée au modèle FitClub du sujet (donnée « prénom »
+  partagée entre deux catégories) et à un modèle de cas limites (portabilité sans donnée non
+  portable, rôle commençant par un <em>h</em>, catégorie sans droit), produit des modèles valides.</li>
+</ul>
+<hr />
+<h2 id="8-question-6-grammaire-du-backlog-et-transformation-m2t">8. Question 6 — Grammaire du backlog et transformation M2T</h2>
+<h3 id="81-q6a-grammaire-ebnf">8.1 Q6.a — Grammaire EBNF</h3>
+<p>Notation ISO/IEC 14977. Le format est orienté lignes (D7) ; les multiplicités reprennent les
+contraintes de MM user stories (epic non vide : <code>story, {story}</code> ; au moins un critère :
+<code>critere, {critere}</code>). La règle d'élision est encodée par des classes lexicales.</p>
+<p><em>Fichier <code>m2t/backlog.ebnf</code></em></p>
+<pre><code class="language-ebnf">(* =====================================================================
+   Q6.a : grammaire EBNF (notation ISO/IEC 14977) de la syntaxe textuelle
+   d'un backlog de user stories.
+   HAI919I - TP &quot;Du RGPD aux user stories&quot; - application BiblioVille
+   ---------------------------------------------------------------------
+   Conventions ISO 14977 : &quot;,&quot; concaténation, &quot;|&quot; alternative,
+   &quot;{ }&quot; répétition 0..n, &quot;[ ]&quot; option, &quot;-&quot; exception, &quot;? ?&quot; séquence
+   spéciale (définie en langue naturelle).
+   Le format est orienté lignes : chaque élément commence par un mot-clé
+   (avec son indentation) et le texte libre s'arrête à la fin de la ligne,
+   ce qui autorise des virgules dans le texte (&quot;nom, courriel&quot;).
+   Les multiplicités reprennent les contraintes du MM user stories :
+   epic non vide (story, {story}) et au moins un critère par story.
+   ===================================================================== *)
+
+backlog            = &quot;Backlog : &quot;, texte, fin, { epic } ;
+
+epic               = &quot;Epic : &quot;, texte, fin, story, { story } ;
+
+story              = entete, role, souhait, benefice, critere, { critere } ;
+
+entete             = &quot;  Story &quot;, identifiant,
+                     &quot; (priorité : &quot;, priorite,
+                     &quot; ; estimation : &quot;, estimation, &quot;)&quot;, fin ;
+
+(* élision : &quot;qu’&quot; devant une voyelle ou un h, &quot;que &quot; sinon *)
+role               = &quot;    En tant &quot;,
+                     ( &quot;qu’&quot;, initiale-voyelle | &quot;que &quot;, initiale-consonne ),
+                     [ texte ], &quot;,&quot;, fin ;
+
+souhait            = &quot;    je veux &quot;, texte, &quot;,&quot;, fin ;
+
+benefice           = &quot;    afin de &quot;, texte, &quot;.&quot;, fin ;
+
+critere            = &quot;    Critère d’acceptation :&quot;, fin,
+                     &quot;      Étant donné &quot;, texte, &quot;,&quot;, fin,
+                     &quot;      quand &quot;, texte, &quot;,&quot;, fin,
+                     &quot;      alors &quot;, texte, &quot;.&quot;, fin ;
+
+identifiant        = &quot;US-&quot;, chiffre, chiffre, { chiffre } ;
+
+priorite           = &quot;haute&quot; | &quot;moyenne&quot; | &quot;basse&quot; ;
+
+estimation         = &quot;1 point&quot; | entier-au-moins-2, &quot; points&quot; ;
+
+entier-au-moins-2  = chiffre-2-a-9
+                   | chiffre-non-nul, chiffre, { chiffre } ;
+
+initiale-voyelle   = &quot;a&quot; | &quot;e&quot; | &quot;i&quot; | &quot;o&quot; | &quot;u&quot; | &quot;y&quot; | &quot;h&quot;
+                   | &quot;à&quot; | &quot;â&quot; | &quot;é&quot; | &quot;è&quot; | &quot;ê&quot; | &quot;î&quot; | &quot;ô&quot; | &quot;û&quot;
+                   | &quot;A&quot; | &quot;E&quot; | &quot;I&quot; | &quot;O&quot; | &quot;U&quot; | &quot;Y&quot; | &quot;H&quot; | &quot;É&quot; ;
+
+initiale-consonne  = caractere - initiale-voyelle ;
+
+texte              = caractere, { caractere } ;
+
+caractere          = ? tout caractère Unicode autre que le saut de ligne ? ;
+
+fin                = ? saut de ligne (LF, U+000A) ? ;
+
+chiffre            = &quot;0&quot; | chiffre-non-nul ;
+chiffre-non-nul    = &quot;1&quot; | chiffre-2-a-9 ;
+chiffre-2-a-9      = &quot;2&quot; | &quot;3&quot; | &quot;4&quot; | &quot;5&quot; | &quot;6&quot; | &quot;7&quot; | &quot;8&quot; | &quot;9&quot; ;
+</code></pre>
+<p>Pour vérifier mécaniquement la conformité, la grammaire a été transcrite règle pour règle en
+<strong>Lark</strong> (analyseur Earley) dans <code>m2t/backlog.lark</code>.</p>
+<h3 id="82-q6b-des-niveaux-pour-les-grammaires">8.2 Q6.b — Des niveaux pour les grammaires ?</h3>
+<p><img alt="Modèles et grammaires" src="../figures/q6b_niveaux_grammaires.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Espace des modèles</th>
+<th>Espace des grammaires</th>
+<th>Relation vers le niveau supérieur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M3</td>
+<td>Ecore (réflexif)</td>
+<td>la notation <strong>EBNF</strong> (réflexive : ISO 14977 définit l'EBNF en EBNF)</td>
+<td>« est écrit en »</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>MM user stories</td>
+<td><strong>la grammaire du backlog</strong> (<code>backlog.ebnf</code>)</td>
+<td>« est écrite en EBNF »</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>backlog (<code>backlog_atl.xmi</code>)</td>
+<td><strong>le texte</strong> <code>backlog.txt</code></td>
+<td>« appartient au langage engendré par » / « est dérivable selon »</td>
+</tr>
+<tr>
+<td>M0</td>
+<td>? (cf. Q4.c)</td>
+<td><strong>ce que décrit le texte</strong> : le même référent flou</td>
+<td>« décrit »</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ressemblances.</strong></p>
+<ul>
+<li>Même empilement : un niveau réflexif au sommet arrête la régression.</li>
+<li>La conformité est <strong>vérifiable mécaniquement</strong> dans les deux cas : un validateur de modèle d'un
+  côté (USE <code>check</code>), un analyseur syntaxique de l'autre (Lark).</li>
+<li>Des <strong>ponts</strong> existent à chaque niveau : notre M2T (OCL → String) va de M1 à « M1 » ; une analyse
+  syntaxique ferait le chemin inverse. Des outils comme Xtext relient même une grammaire (M2) à un
+  métamodèle (M2), en faisant correspondre une règle à une classe, une répétition à une composition
+  et un terminal à un attribut.</li>
+<li>C'est l'idée des <strong>espaces techniques</strong> (<em>grammarware</em>, <em>modelware</em>) de Kurtev, Bézivin et Akşit.</li>
+</ul>
+<p><strong>Limites.</strong></p>
+<ol>
+<li>Une grammaire décrit des <strong>chaînes et des arbres</strong>, un métamodèle des <strong>graphes</strong> : la paire
+   inverse <code>rights</code>/<code>subject</code> ou la référence partagée <code>data</code> n'ont pas d'équivalent direct ; dans
+   le texte, une référence devient un nom répété (le rôle est recopié dans chaque story).</li>
+<li>Une grammaire non contextuelle n'exprime que la syntaxe : elle capture « au moins un critère »
+   (répétition) et même l'élision (règle lexicale), mais <strong>pas</strong> l'unicité des identifiants (C4) ni
+   une contrainte comme Q2.1. Les invariants OCL n'ont pas d'équivalent.</li>
+<li>La relation de conformité diffère de nature : dans un modèle, <strong>chaque objet</strong> est instance d'une
+   métaclasse, alors qu'un texte n'est pas fait d'« instances de règles ». C'est son <strong>arbre de
+   dérivation</strong> qui l'est, et le vrai pendant du modèle M1 serait plutôt cet arbre que la chaîne
+   elle-même.</li>
+<li>M0 reste aussi flou qu'en Q4.c : le texte ne représente rien de plus que le modèle dont il est
+   la projection, et la question « que décrit ce texte ? » renvoie aux mêmes candidats (besoins,
+   logiciel futur, travail de l'équipe).</li>
+</ol>
+<p>L'analogie tient donc bien pour M1–M3, avec les réserves 1 à 3, et bute au même endroit que pour
+les user stories : le niveau M0.</p>
+<h3 id="83-q6c-transformation-m2t-en-ocl">8.3 Q6.c — Transformation M2T en OCL</h3>
+<p>La M2T est spécifiée par des <strong>opérations OCL qui renvoient des <code>String</code></strong>, définies dans
+<code>userstories/userstories.use</code> et évaluées par USE (navigation + <code>concat</code>) :</p>
+<p><em>Fichier <code>userstories/userstories.use</code></em></p>
+<pre><code class="language-ocl">class Backlog
+attributes
+  name : String
+operations
+  -- Q6.c : texte du backlog ; epics dans l'ordre de la collection ordonnée
+  toText() : String =
+    'Backlog : '.concat(self.name).concat('\n')
+      .concat(self.epics-&gt;iterate(e; acc : String = '' | acc.concat(e.toText())))
+end
+
+class Epic
+attributes
+  title : String
+operations
+  -- stories triées par numéro d'identifiant (US-01, US-02, ...)
+  orderedStories() : OrderedSet(UserStory) =
+    self.stories-&gt;sortedBy(s | s.number())
+  toText() : String =
+    'Epic : '.concat(self.title).concat('\n')
+      .concat(self.orderedStories()-&gt;iterate(s; acc : String = '' | acc.concat(s.toText())))
+end
+
+class UserStory
+attributes
+  id : String
+  role : String
+  want : String
+  soThat : String
+  priority : Priority
+  estimate : Integer
+operations
+  -- partie numérique de l'identifiant &quot;US-nn&quot; (clé de tri numérique)
+  number() : Integer =
+    self.id.substring(4, self.id.size()).toInteger()
+  -- élision : &quot;En tant qu'abonné&quot; / &quot;En tant que bibliothécaire&quot;
+  rolePrefix() : String =
+    if Set{'a','e','i','o','u','y','h','à','â','é','è','ê','î','ô','û',
+           'A','E','I','O','U','Y','H','É'}-&gt;includes(self.role.substring(1, 1))
+    then 'qu’' else 'que ' endif
+  priorityLabel() : String =
+    if self.priority = Priority::High then 'haute'
+    else if self.priority = Priority::Medium then 'moyenne'
+    else 'basse' endif endif
+  estimateLabel() : String =
+    self.estimate.toString().concat(if self.estimate = 1 then ' point' else ' points' endif)
+  toText() : String =
+    '  Story '.concat(self.id)
+      .concat(' (priorité : ').concat(self.priorityLabel())
+      .concat(' ; estimation : ').concat(self.estimateLabel()).concat(')\n')
+      .concat('    En tant ').concat(self.rolePrefix()).concat(self.role).concat(',\n')
+      .concat('    je veux ').concat(self.want).concat(',\n')
+      .concat('    afin de ').concat(self.soThat).concat('.\n')
+      .concat(self.criteria-&gt;iterate(c; acc : String = '' | acc.concat(c.toText())))
+end
+
+class AcceptanceCriterion
+attributes
+  givenClause : String
+  whenClause : String
+  thenClause : String
+operations
+  toText() : String =
+    '    Critère d’acceptation :\n'
+      .concat('      Étant donné ').concat(self.givenClause).concat(',\n')
+      .concat('      quand ').concat(self.whenClause).concat(',\n')
+      .concat('      alors ').concat(self.thenClause).concat('.\n')
+end
+</code></pre>
+<p><strong>Ordre de production (sortie déterministe).</strong></p>
+<ol>
+<li><strong>Epics</strong> : dans l'ordre de la collection ordonnée <code>Backlog.epics</code>.</li>
+<li><strong>Stories d'un epic</strong> : triées par <strong>numéro d'identifiant</strong> (<code>sortedBy(s | s.number())</code>, partie
+   numérique de <code>US-nn</code>). C'est un tri numérique, donc correct au-delà de 99 stories, et total grâce
+   à C4. Cet ordre coïncide avec l'ordre D6 de production par ATL.</li>
+<li><strong>Critères d'une story</strong> : dans l'ordre de la collection ordonnée <code>UserStory.criteria</code>.</li>
+</ol>
+<p><strong>Remarques.</strong></p>
+<ul>
+<li><code>rolePrefix()</code> produit l'élision (« qu’abonné » / « que bibliothécaire »), avec une
+  simplification : tout <em>h</em> est traité comme muet.</li>
+<li>Le saut de ligne s'écrit <code>'\n'</code>, séquence d'échappement acceptée par USE.</li>
+<li>Enfin, <code>toString()</code> convertit l'estimation, qui est un entier.</li>
+</ul>
+<h3 id="84-q6d-texte-obtenu-et-conformite">8.4 Q6.d — Texte obtenu et conformité</h3>
+<p>Évaluation de <code>Backlog::toText()</code> sur le backlog produit par ATL en Q5 (<code>m2t/backlog.txt</code>) :</p>
+<p><em>Fichier <code>m2t/backlog.txt</code></em></p>
+<pre><code class="language-text">Backlog : Backlog RGPD – BiblioVille
+Epic : Droits des personnes concernées – BiblioVille
+  Story US-01 (priorité : haute ; estimation : 2 points)
+    En tant qu’abonné,
+    je veux consulter mes données personnelles,
+    afin de savoir ce qui est traité sur moi.
+    Critère d’acceptation :
+      Étant donné un abonné authentifié,
+      quand il demande l’accès à ses données personnelles,
+      alors toutes ses données personnelles lui sont présentées : nom, courriel, historique des emprunts.
+  Story US-02 (priorité : moyenne ; estimation : 3 points)
+    En tant qu’abonné,
+    je veux rectifier mes données personnelles inexactes,
+    afin de garantir l’exactitude des informations me concernant.
+    Critère d’acceptation :
+      Étant donné un abonné authentifié,
+      quand il soumet la correction d’une de ses données personnelles,
+      alors la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée.
+  Story US-03 (priorité : basse ; estimation : 5 points)
+    En tant qu’abonné,
+    je veux récupérer mes données portables dans un format structuré,
+    afin de pouvoir les réutiliser ou les transmettre à un autre service.
+    Critère d’acceptation :
+      Étant donné un abonné authentifié,
+      quand il demande l’export de ses données personnelles,
+      alors seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : nom, courriel (données non exportées : historique des emprunts).
+  Story US-04 (priorité : haute ; estimation : 2 points)
+    En tant que bibliothécaire,
+    je veux consulter mes données personnelles,
+    afin de savoir ce qui est traité sur moi.
+    Critère d’acceptation :
+      Étant donné un bibliothécaire authentifié,
+      quand il demande l’accès à ses données personnelles,
+      alors toutes ses données personnelles lui sont présentées : nom, identifiant professionnel.
+</code></pre>
+<p><strong>Conformité à la grammaire.</strong> Le texte est <strong>accepté</strong> par l'analyseur Lark dérivé de la grammaire
+(4 nœuds <code>story</code> dans l'arbre). Esquisse de dérivation de la story US-04 :</p>
+<pre><code class="language-text">story
+├── entete      &quot;  Story &quot; identifiant=US-04 &quot; (priorité : &quot; priorite=haute
+│               &quot; ; estimation : &quot; estimation=&quot;2 points&quot; &quot;)&quot; fin
+├── role        &quot;    En tant &quot; &quot;que &quot; initiale-consonne=b &quot;ibliothécaire&quot; &quot;,&quot; fin
+├── souhait     &quot;    je veux &quot; texte=&quot;consulter mes données personnelles&quot; &quot;,&quot; fin
+├── benefice    &quot;    afin de &quot; texte=&quot;savoir ce qui est traité sur moi&quot; &quot;.&quot; fin
+└── critere     &quot;    Critère d’acceptation :&quot; fin
+                &quot;      Étant donné &quot; texte=&quot;un bibliothécaire authentifié&quot; &quot;,&quot; fin
+                &quot;      quand &quot; texte=&quot;il demande l’accès à ses données personnelles&quot; &quot;,&quot; fin
+                &quot;      alors &quot; texte=&quot;toutes … : nom, identifiant professionnel&quot; &quot;.&quot; fin
+</code></pre>
+<p><strong>Autres contrôles.</strong></p>
+<ul>
+<li><strong>Contrôles négatifs</strong> : la grammaire rejette une élision fautive (« que abonné »), une story sans
+  critère et une priorité inconnue.</li>
+<li><strong>Cohérence</strong> : la M2T appliquée à l'oracle de Q4.b donne exactement le même texte, et deux
+  évaluations successives sont identiques (déterminisme).</li>
+<li><strong>Généralité</strong> : les textes de FitClub et des cas limites sont eux aussi conformes.</li>
+</ul>
+<hr />
+<h2 id="9-verification-de-coherence-finale">9. Vérification de cohérence finale</h2>
+<p>Toutes les vérifications sont rejouées par <code>python verif/verifier.py</code> (sortie complète ci-dessous) :</p>
+<table>
+<thead>
+<tr>
+<th>Vérification</th>
+<th>Statut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BiblioVille (XMI et SOIL équivalents) satisfait les 3 invariants de Q2</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Chaque contre-exemple de Q2 viole exactement l'invariant visé</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>d1 et d4 distincts partout (figure M1, XMI, SOIL)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Extension M3 identique en Q1 et Q4.a (EEnum, EEnumLiteral, EDataType, eOpposite, containment)</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Oracle (Q4.b) : 4 invariants de Q3.b OK ; XMI et SOIL équivalents</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Sortie ATL (Q5.c) : 4 invariants de Q3.b OK</td>
+<td>✔</td>
+</tr>
+<tr>
+<td><strong>Backlog ATL = backlog manuel</strong>, attribut par attribut, ordre compris</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Priorités et estimations identiques dans la table D2/D3, l'oracle et les helpers ATL</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>L'extrait de Q4.a est un sous-ensemble exact de Q4.b</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>US-03 : uniquement nom et courriel ; US-04 présente</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Texte conforme à la grammaire ; élisions correctes ; sortie déterministe</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>Multiplicités de la grammaire cohérentes avec les invariants de Q3</td>
+<td>✔</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fichier <code>verif/resultats_verification.txt</code></em></p>
+<pre><code class="language-text">Q1/Q2 - MM privacy, modèle BiblioVille, contraintes OCL
+  OK    biblioville.xmi (EMF) == biblioville.soil (USE)
+  OK    d1 et d4 : deux objets distincts nommés 'nom'
+  OK    BiblioVille satisfait les 3 invariants
+  OK    variante globale de Q2.2 fausse sur BiblioVille (piège de portée)
+  OK    Q2.1 est une implication (bibliothécaire : donnée portable sans Portability)
+  OK    cx Q2.1 étape 1 (d4 portable) : aucun invariant violé
+  OK    cx Q2.1 étape 2 : seule PortabiliteImpliqueDonneePortable violée
+  OK    cx Q2.2 : seule NomsDeDonneesDistincts violée
+  OK    cx Q2.3 : seule DroitsDeTypesDistincts violée
+Q3.b/Q4.b - MM user stories, contraintes OCL, backlog manuel (oracle)
+  OK    oracle : 4 invariants satisfaits, structure correcte
+  OK    oracle : 4 stories et 4 critères
+  OK    oracle : backlog_manuel.xmi (EMF) == backlog_manuel.soil (USE)
+  OK    contre-exemples : les 4 invariants sont violés
+  OK    sortie de Subject2Story (5.a) : C1 et C2 violées
+Q5.c - exécution ATL, conformité, comparaison avec l'oracle
+  OK    privacy2backlog.atl compile et s'exécute (ATL 4.9 / EMFVM)
+  OK    modèle cible : 4 invariants de Q3.b satisfaits, structure correcte
+  OK    backlog ATL == backlog manuel (attribut par attribut, ordre compris)
+  OK    4 user stories (une par Right)
+  OK    généralité : ATL sur fitclub.xmi -&gt; modèle cible valide
+  OK    généralité : ATL sur cas_limites.xmi -&gt; modèle cible valide
+Q6.d - M2T OCL et conformité du texte à la grammaire
+  OK    texte produit (m2t/backlog.txt)
+  OK    M2T(sortie ATL) == M2T(oracle)
+  OK    déterminisme : deux évaluations identiques
+  OK    backlog.txt conforme à la grammaire (analyse Lark)
+  OK    élision : « En tant qu’abonné » et « En tant que bibliothécaire »
+  OK    US-03 : seules nom et courriel exportées
+  OK    généralité : texte de fitclub conforme à la grammaire
+  OK    généralité : texte de cas_limites conforme à la grammaire
+  OK    grammaire rejette : élision fautive « que abonné »
+  OK    grammaire rejette : story sans critère
+  OK    grammaire rejette : priorité inconnue
+
+31/31 vérifications réussies
+</code></pre>
+<hr />
+<h2 id="10-limites-et-perspectives">10. Limites et perspectives</h2>
+<ul>
+<li><strong>Précondition de la transformation</strong> : l'ATL suppose un modèle source valide (invariants de Q2).
+  Sans Q2.3, deux droits Access d'une même catégorie produiraient deux stories identiques (aux
+  identifiants près).</li>
+<li><strong>Langue</strong> : article et accord fixes (« un abonné authentifié ») ; tout <em>h</em> initial est traité
+  comme muet.</li>
+<li><strong>Rectification</strong> : MM privacy n'indique pas quelles données sont rectifiables ; le critère est
+  donc générique (rectifier un « historique des emprunts » aurait peu de sens métier).</li>
+<li><strong>Portabilité</strong> : les valeurs de <code>portable</code> sont des hypothèses de modélisation (apps20) ;
+  l'historique des emprunts, donnée observée, pourrait juridiquement relever de l'article 20.</li>
+<li><strong>Une seule application par modèle source</strong> (helper <code>application</code>), conformément au sujet.</li>
+<li><strong>Extensions possibles</strong> : un epic par catégorie de personnes ; une règle ATL de traçabilité vers
+  le droit source ; un critère supplémentaire pour la portabilité (format d'export).</li>
+</ul>
+<hr />
+<h2 id="11-annexe-a-artefacts-et-reproduction">11. Annexe A — Artefacts et reproduction</h2>
+<pre><code class="language-text">projet-idm/
+├── privacy/        privacy.ecore, privacy.use (MM + invariants Q2), biblioville.xmi/.soil, tests/
+├── userstories/    userstories.ecore, userstories.use (MM + invariants Q3.b + M2T Q6.c),
+│                   backlog_manuel.soil/.xmi (oracle Q4.b), tests/
+├── atl/            privacy2backlog.atl (Q5.b), privacy2backlog.asm (compilé),
+│                   backlog_atl.xmi (sortie ATL), backlog_atl.soil (même modèle pour USE)
+├── m2t/            backlog.ebnf (Q6.a), backlog.lark (transcription exécutable), backlog.txt (Q6.d)
+├── figures/        sources Graphviz (.dot) et rendus (.svg, .png)
+├── verif/          verifier.py, resultats_verification.txt, modeles/ (FitClub, cas limites)
+├── outils/         atl-runner/ (exécution ATL hors Eclipse), build_rapport.py
+└── rapport/        rapport.src.md → rapport.md / rapport.html / rapport.pdf, script_video.md
+</code></pre>
+<p>Prérequis : Java 17+, Maven, Python 3 (<code>pip install pyecore lark markdown</code>), USE 7.x, Graphviz.</p>
+<pre><code class="language-powershell">powershell -File outils\atl-runner\run-atl.ps1   # compile et exécute privacy2backlog.atl
+python verif\verifier.py                         # rejoue et vérifie toute la chaîne
+python outils\build_rapport.py                   # régénère rapport.md / .html / .pdf
+</code></pre>
+<hr />
+<h2 id="12-annexe-b-propose-par-lia-corrige-par-nous">12. Annexe B — Proposé par l'IA / corrigé par nous</h2>
+<p>Nous avons utilisé un assistant d'IA générative pour : le plan de travail, une première version des
+artefacts (Ecore, OCL, ATL, grammaire), les scripts d'outillage et les figures. Toutes ses
+propositions ont été <strong>exécutées et testées</strong> ; le tableau ci-dessous recense celles qui ont dû être
+corrigées.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Proposé par l'IA</th>
+<th>Constat</th>
+<th>Corrigé par nous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>« <code>role</code> est probablement un mot réservé de USE ; il faudra renommer l'attribut ».</td>
+<td>Test dans USE 7.5.0 : <code>role</code> est accepté comme nom d'attribut.</td>
+<td>Attribut conservé sous le nom <code>role</code> (fidèle au sujet).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Attributs <code>given</code> / <code>when</code> / <code>then</code> pour le critère.</td>
+<td><code>then</code> est un mot-clé d'OCL et d'ATL.</td>
+<td>Renommés <code>givenClause</code> / <code>whenClause</code> / <code>thenClause</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>soThat</code> = « que les informations me concernant soient exactes ».</td>
+<td>Rendu « afin de que … » agrammatical.</td>
+<td>« garantir l’exactitude des informations me concernant ».</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>orderedStories() : Sequence(UserStory)</code>.</td>
+<td>Erreur de typage USE : <code>sortedBy</code> sur un <code>OrderedSet</code> renvoie un <code>OrderedSet</code>.</td>
+<td>Type de retour <code>OrderedSet(UserStory)</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Exécution ATL avec les jars par défaut.</td>
+<td>Accents doublement encodés (en-tête <code>.asm</code> ISO-8859-1 contre octets UTF-8).</td>
+<td>Alignement de l'en-tête <code>.asm</code> ; sortie XMI forcée en UTF-8.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>priority</code> simple attribut énuméré.</td>
+<td><code>High</code> (valeur par défaut) absent du XMI produit : « non renseignée » et « haute » indiscernables.</td>
+<td><code>unsettable = true</code> dans l'Ecore.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Scripts de test USE avec <code>open biblioville.soil</code>.</td>
+<td>Chemin résolu par rapport au <code>.cmd</code> : modèle vide et <code>check</code> <strong>trivialement vrai</strong>.</td>
+<td>Chemins corrigés et assertions sur le nombre d'objets ajoutées au vérificateur.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Contre-exemple de Q2.1 : ajouter Portability au bibliothécaire.</td>
+<td>Aucune violation : d4 « nom » est portable (implication).</td>
+<td>Test en deux étapes (ajout du droit, puis <code>d4.portable := false</code>).</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Commentaires XML dans les fichiers <code>.ecore</code>/<code>.xmi</code>.</td>
+<td>Refusés par pyecore à l'intérieur des éléments.</td>
+<td>Commentaires déplacés avant la racine.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>À compléter par le binôme</strong> : relecture critique personnelle des réponses ouvertes (Q4.c, Q6.b),
+vérification des choix de rédaction des stories, et toute modification supplémentaire apportée
+après cette version.</p>
+</body></html>

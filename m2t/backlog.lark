@@ -1,0 +1,37 @@
+// Transcription Lark, règle pour règle, de backlog.ebnf (Q6.a).
+// Sert à vérifier automatiquement (Q6.d) que le texte produit par la M2T
+// appartient au langage décrit par la grammaire. Analyseur Earley avec
+// lexer "dynamic_complete" : les terminaux de texte libre peuvent contenir
+// des virgules ; c'est la fin de ligne qui délimite.
+
+start: backlog
+
+backlog: "Backlog : " TEXTE FIN epic*
+
+epic: "Epic : " TEXTE FIN story+
+
+story: entete role souhait benefice critere+
+
+entete: "  Story " IDENTIFIANT " (priorité : " PRIORITE " ; estimation : " ESTIMATION ")" FIN
+
+role: "    En tant " (ROLE_ELIDE | ROLE_PLEIN) "," FIN
+
+souhait: "    je veux " TEXTE "," FIN
+
+benefice: "    afin de " TEXTE "." FIN
+
+critere: "    Critère d’acceptation :" FIN "      Étant donné " TEXTE "," FIN "      quand " TEXTE "," FIN "      alors " TEXTE "." FIN
+
+IDENTIFIANT: /US-[0-9]{2,}/
+
+PRIORITE: "haute" | "moyenne" | "basse"
+
+ESTIMATION: "1 point" | /([2-9]|[1-9][0-9]+) points/
+
+ROLE_ELIDE: /qu’[aeiouyhàâéèêîôûAEIOUYHÉ][^\n]*/
+
+ROLE_PLEIN: /que [^aeiouyhàâéèêîôûAEIOUYHÉ\n][^\n]*/
+
+TEXTE: /[^\n]+/
+
+FIN: "\n"

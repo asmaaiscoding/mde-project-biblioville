@@ -1,0 +1,37 @@
+// Q6.b - Niveaux de modélisation (modelware) et espace des grammaires (grammarware)
+digraph Q6b {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.6, ranksep=0.55, newrank=true];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled"];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_models {
+    label=<<B>Espace des modèles (MOF / EMF)</B>>; style=rounded; color="#1f4e8c"; bgcolor="#eef4fb";
+    mM3 [fillcolor=white, label="M3 : Ecore\n(réflexif : Ecore.ecore est conforme à Ecore)"];
+    mM2 [fillcolor=white, label="M2 : MM user stories\n(userstories.ecore)"];
+    mM1 [fillcolor=white, label="M1 : backlog BiblioVille\n(backlog_atl.xmi)"];
+    mM0 [fillcolor="#fbf1ea", style="rounded,filled,dashed", label="M0 : ?\nexigences des parties prenantes / logiciel à construire\n(cf. Q4.c : modèle prescriptif)"];
+    mM3 -> mM3 [label="conforme à", color="#1f4e8c", fontcolor="#1f4e8c"];
+    mM3 -> mM2 [dir=back, label="conforme à", color="#1f4e8c", fontcolor="#1f4e8c"];
+    mM2 -> mM1 [dir=back, label="conforme à", color="#1f4e8c", fontcolor="#1f4e8c"];
+    mM1 -> mM0 [label="représente ?", color="#a33", fontcolor="#a33", style=dashed];
+  }
+
+  subgraph cluster_grammars {
+    label=<<B>Espace des grammaires (texte)</B>>; style=rounded; color="#2e7d32"; bgcolor="#eefaf0";
+    gM3 [fillcolor=white, label="« M3 » : notation EBNF (ISO/IEC 14977)\n(réflexive : l'EBNF se décrit en EBNF)"];
+    gM2 [fillcolor=white, label="« M2 » : grammaire du backlog\n(backlog.ebnf)"];
+    gM1 [fillcolor=white, label="« M1 » : texte du backlog\n(backlog.txt)"];
+    gM0 [fillcolor="#fbf1ea", style="rounded,filled,dashed", label="« M0 » : ce que le texte décrit\n(le même référent flou qu'à gauche)"];
+    gM3 -> gM3 [label="est écrite en", color="#2e7d32", fontcolor="#2e7d32"];
+    gM3 -> gM2 [dir=back, label="est écrite en", color="#2e7d32", fontcolor="#2e7d32"];
+    gM2 -> gM1 [dir=back, label="appartient au langage de\n(dérivable de)", color="#2e7d32", fontcolor="#2e7d32"];
+    gM1 -> gM0 [label="décrit ?", color="#a33", fontcolor="#a33", style=dashed];
+  }
+
+  { rank=same; mM3; gM3; }
+  { rank=same; mM2; gM2; }
+  { rank=same; mM1; gM1; }
+  { rank=same; mM0; gM0; }
+  mM1 -> gM1 [label="M2T (OCL → String, Q6.c)", style=bold, color="#6a1b9a", fontcolor="#6a1b9a", constraint=false];
+  mM2 -> gM2 [label="correspondance concepts ↔ règles\n(classe ≈ non-terminal, attribut ≈ texte, composition ≈ répétition)", style=dotted, dir=both, color="#6a1b9a", fontcolor="#6a1b9a", constraint=false];
+}

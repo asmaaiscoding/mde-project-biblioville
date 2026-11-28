@@ -1,0 +1,18 @@
+// Q3.a - MM user stories : diagramme de classes (4 classes + 1 énumération)
+digraph Q3 {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.5, ranksep=0.9, label=<<B>MM user stories</B>   organisation (Backlog, Epic) · expression (UserStory, Priority) · validation (AcceptanceCriterion)>, labelloc=t];
+  node  [fontname="Helvetica", fontsize=11, shape=plain];
+  edge  [fontname="Helvetica", fontsize=10, arrowsize=0.8];
+
+  Backlog [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#eef4fb"><TR><TD><B>Backlog</B></TD></TR><TR><TD ALIGN="LEFT" BORDER="1" SIDES="T">name : String</TD></TR></TABLE>>];
+  Epic    [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#eef4fb"><TR><TD><B>Epic</B></TD></TR><TR><TD ALIGN="LEFT" BORDER="1" SIDES="T">title : String</TD></TR></TABLE>>];
+  UserStory [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#eefaf0"><TR><TD><B>UserStory</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">id : String<BR/>role : String<BR/>want : String<BR/>soThat : String<BR/>priority : Priority<BR/>estimate : Integer</TD></TR></TABLE>>];
+  AcceptanceCriterion [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#fbf1ea"><TR><TD><B>AcceptanceCriterion</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">givenClause : String<BR/>whenClause : String<BR/>thenClause : String</TD></TR></TABLE>>];
+  Priority [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#eefaf0"><TR><TD>«enumeration»<BR/><B>Priority</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">High<BR/>Medium<BR/>Low</TD></TR></TABLE>>];
+
+  Backlog -> Epic [arrowtail=diamond, dir=back, headlabel="epics\n0..* {ordered}", labeldistance=3.5, labelangle=20];
+  Epic -> UserStory [arrowtail=diamond, dir=back, headlabel="stories\n0..* {ordered}", labeldistance=3.5, labelangle=20];
+  UserStory -> AcceptanceCriterion [arrowtail=diamond, dir=back, headlabel="criteria\n0..* {ordered}", labeldistance=3.5, labelangle=20];
+  UserStory -> Priority [style=dashed, arrowhead=open, label="type de priority"];
+  { rank=same; UserStory; Priority; }
+}

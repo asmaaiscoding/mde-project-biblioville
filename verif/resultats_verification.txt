@@ -1,0 +1,37 @@
+Q1/Q2 - MM privacy, modèle BiblioVille, contraintes OCL
+  OK    biblioville.xmi (EMF) == biblioville.soil (USE)
+  OK    d1 et d4 : deux objets distincts nommés 'nom'
+  OK    BiblioVille satisfait les 3 invariants
+  OK    variante globale de Q2.2 fausse sur BiblioVille (piège de portée)
+  OK    Q2.1 est une implication (bibliothécaire : donnée portable sans Portability)
+  OK    cx Q2.1 étape 1 (d4 portable) : aucun invariant violé
+  OK    cx Q2.1 étape 2 : seule PortabiliteImpliqueDonneePortable violée
+  OK    cx Q2.2 : seule NomsDeDonneesDistincts violée
+  OK    cx Q2.3 : seule DroitsDeTypesDistincts violée
+Q3.b/Q4.b - MM user stories, contraintes OCL, backlog manuel (oracle)
+  OK    oracle : 4 invariants satisfaits, structure correcte
+  OK    oracle : 4 stories et 4 critères
+  OK    oracle : backlog_manuel.xmi (EMF) == backlog_manuel.soil (USE)
+  OK    contre-exemples : les 4 invariants sont violés
+  OK    sortie de Subject2Story (5.a) : C1 et C2 violées
+Q5.c - exécution ATL, conformité, comparaison avec l'oracle
+  OK    privacy2backlog.atl compile et s'exécute (ATL 4.9 / EMFVM)
+  OK    modèle cible : 4 invariants de Q3.b satisfaits, structure correcte
+  OK    backlog ATL == backlog manuel (attribut par attribut, ordre compris)
+  OK    4 user stories (une par Right)
+  OK    généralité : ATL sur fitclub.xmi -> modèle cible valide
+  OK    généralité : ATL sur cas_limites.xmi -> modèle cible valide
+Q6.d - M2T OCL et conformité du texte à la grammaire
+  OK    texte produit (m2t/backlog.txt)
+  OK    M2T(sortie ATL) == M2T(oracle)
+  OK    déterminisme : deux évaluations identiques
+  OK    backlog.txt conforme à la grammaire (analyse Lark)
+  OK    élision : « En tant qu’abonné » et « En tant que bibliothécaire »
+  OK    US-03 : seules nom et courriel exportées
+  OK    généralité : texte de fitclub conforme à la grammaire
+  OK    généralité : texte de cas_limites conforme à la grammaire
+  OK    grammaire rejette : élision fautive « que abonné »
+  OK    grammaire rejette : story sans critère
+  OK    grammaire rejette : priorité inconnue
+
+31/31 vérifications réussies

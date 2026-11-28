@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cas limites pour privacy2backlog et la M2T :
+     * Portability avec uniquement des données portables (pas de mention
+       "données non exportées") ;
+     * rôle commençant par un h ("habitant" -> "En tant qu’habitant") ;
+     * catégorie sans aucun droit (ne produit aucune story). -->
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:privacy="http://hai919i/privacy">
+  <privacy:Application name="CasLimites">
+    <subjects role="habitant" data="/1 /2">
+      <rights kind="Portability"/>
+      <rights kind="Rectification"/>
+    </subjects>
+    <subjects role="visiteur" data="/3"/>
+    <subjects role="technicien" data="/3">
+      <rights kind="Access"/>
+    </subjects>
+  </privacy:Application>
+  <privacy:PersonalData name="nom" portable="true"/>
+  <privacy:PersonalData name="adresse" portable="true"/>
+  <privacy:PersonalData name="matricule" portable="false"/>
+</xmi:XMI>

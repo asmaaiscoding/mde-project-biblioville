@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test de généralité de privacy2backlog : modèle FitClub du sujet.
+     Particularité : d_prenom est PARTAGÉ entre l'adhérent et le coach. -->
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:privacy="http://hai919i/privacy">
+  <privacy:Application name="FitClub">
+    <subjects role="adhérent" data="/1 /2 /3">
+      <rights kind="Access"/>
+      <rights kind="Rectification"/>
+      <rights kind="Portability"/>
+    </subjects>
+    <subjects role="coach" data="/1">
+      <rights kind="Access"/>
+    </subjects>
+  </privacy:Application>
+  <privacy:PersonalData name="prénom" portable="true"/>
+  <privacy:PersonalData name="type d’adhésion" portable="true"/>
+  <privacy:PersonalData name="poids" portable="false"/>
+</xmi:XMI>

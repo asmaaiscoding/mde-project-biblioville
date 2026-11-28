@@ -1,0 +1,34 @@
+Backlog : Backlog RGPD – BiblioVille
+Epic : Droits des personnes concernées – BiblioVille
+  Story US-01 (priorité : haute ; estimation : 2 points)
+    En tant qu’abonné,
+    je veux consulter mes données personnelles,
+    afin de savoir ce qui est traité sur moi.
+    Critère d’acceptation :
+      Étant donné un abonné authentifié,
+      quand il demande l’accès à ses données personnelles,
+      alors toutes ses données personnelles lui sont présentées : nom, courriel, historique des emprunts.
+  Story US-02 (priorité : moyenne ; estimation : 3 points)
+    En tant qu’abonné,
+    je veux rectifier mes données personnelles inexactes,
+    afin de garantir l’exactitude des informations me concernant.
+    Critère d’acceptation :
+      Étant donné un abonné authentifié,
+      quand il soumet la correction d’une de ses données personnelles,
+      alors la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée.
+  Story US-03 (priorité : basse ; estimation : 5 points)
+    En tant qu’abonné,
+    je veux récupérer mes données portables dans un format structuré,
+    afin de pouvoir les réutiliser ou les transmettre à un autre service.
+    Critère d’acceptation :
+      Étant donné un abonné authentifié,
+      quand il demande l’export de ses données personnelles,
+      alors seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : nom, courriel (données non exportées : historique des emprunts).
+  Story US-04 (priorité : haute ; estimation : 2 points)
+    En tant que bibliothécaire,
+    je veux consulter mes données personnelles,
+    afin de savoir ce qui est traité sur moi.
+    Critère d’acceptation :
+      Étant donné un bibliothécaire authentifié,
+      quand il demande l’accès à ses données personnelles,
+      alors toutes ses données personnelles lui sont présentées : nom, identifiant professionnel.

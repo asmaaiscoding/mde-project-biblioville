@@ -1,0 +1,63 @@
+(* =====================================================================
+   Q6.a : grammaire EBNF (notation ISO/IEC 14977) de la syntaxe textuelle
+   d'un backlog de user stories.
+   HAI919I - TP "Du RGPD aux user stories" - application BiblioVille
+   ---------------------------------------------------------------------
+   Conventions ISO 14977 : "," concaténation, "|" alternative,
+   "{ }" répétition 0..n, "[ ]" option, "-" exception, "? ?" séquence
+   spéciale (définie en langue naturelle).
+   Le format est orienté lignes : chaque élément commence par un mot-clé
+   (avec son indentation) et le texte libre s'arrête à la fin de la ligne,
+   ce qui autorise des virgules dans le texte ("nom, courriel").
+   Les multiplicités reprennent les contraintes du MM user stories :
+   epic non vide (story, {story}) et au moins un critère par story.
+   ===================================================================== *)
+
+backlog            = "Backlog : ", texte, fin, { epic } ;
+
+epic               = "Epic : ", texte, fin, story, { story } ;
+
+story              = entete, role, souhait, benefice, critere, { critere } ;
+
+entete             = "  Story ", identifiant,
+                     " (priorité : ", priorite,
+                     " ; estimation : ", estimation, ")", fin ;
+
+(* élision : "qu’" devant une voyelle ou un h, "que " sinon *)
+role               = "    En tant ",
+                     ( "qu’", initiale-voyelle | "que ", initiale-consonne ),
+                     [ texte ], ",", fin ;
+
+souhait            = "    je veux ", texte, ",", fin ;
+
+benefice           = "    afin de ", texte, ".", fin ;
+
+critere            = "    Critère d’acceptation :", fin,
+                     "      Étant donné ", texte, ",", fin,
+                     "      quand ", texte, ",", fin,
+                     "      alors ", texte, ".", fin ;
+
+identifiant        = "US-", chiffre, chiffre, { chiffre } ;
+
+priorite           = "haute" | "moyenne" | "basse" ;
+
+estimation         = "1 point" | entier-au-moins-2, " points" ;
+
+entier-au-moins-2  = chiffre-2-a-9
+                   | chiffre-non-nul, chiffre, { chiffre } ;
+
+initiale-voyelle   = "a" | "e" | "i" | "o" | "u" | "y" | "h"
+                   | "à" | "â" | "é" | "è" | "ê" | "î" | "ô" | "û"
+                   | "A" | "E" | "I" | "O" | "U" | "Y" | "H" | "É" ;
+
+initiale-consonne  = caractere - initiale-voyelle ;
+
+texte              = caractere, { caractere } ;
+
+caractere          = ? tout caractère Unicode autre que le saut de ligne ? ;
+
+fin                = ? saut de ligne (LF, U+000A) ? ;
+
+chiffre            = "0" | chiffre-non-nul ;
+chiffre-non-nul    = "1" | chiffre-2-a-9 ;
+chiffre-2-a-9      = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;

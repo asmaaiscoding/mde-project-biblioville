@@ -1,0 +1,73 @@
+-- =====================================================================
+-- MM privacy (M2) traduit en USE + contraintes OCL de la Question 2
+-- HAI919I - TP "Du RGPD aux user stories" - application BiblioVille
+-- =====================================================================
+-- Remarques de traduction Ecore -> USE :
+--  * USE impose des associations navigables dans les deux sens : les
+--    extrémités "app" et "owners" sont techniques (absentes du MM fourni).
+--  * subjects et rights sont des compositions (containment en Ecore) ;
+--    data est une association simple : un même type de donnée peut être
+--    partagé entre plusieurs catégories (cf. note sur DataSubject).
+--  * rights / subject : paire de références inverses (eOpposite en Ecore).
+--  * "ordered" reproduit l'ordre des références Ecore (ordered = true par
+--    défaut) ; il rend la transformation et le texte déterministes.
+
+model Privacy
+
+enum RightKind { Access, Rectification, Portability }
+
+class Application
+attributes
+  name : String
+end
+
+class DataSubject
+attributes
+  role : String
+end
+
+class PersonalData
+attributes
+  name : String
+  portable : Boolean
+end
+
+class Right
+attributes
+  kind : RightKind
+end
+
+composition AppSubjects between
+  Application [0..1] role app
+  DataSubject [1..*] role subjects ordered
+end
+
+association SubjectData between
+  DataSubject [*] role owners
+  PersonalData [1..*] role data ordered
+end
+
+composition SubjectRights between
+  DataSubject [1] role subject
+  Right [0..*] role rights ordered
+end
+
+constraints
+
+-- Q2.1 Si une catégorie de personne possède un droit de portabilité,
+--      alors elle a au moins une donnée portable.
+context DataSubject
+  inv PortabiliteImpliqueDonneePortable:
+    self.rights->exists(r | r.kind = RightKind::Portability)
+      implies self.data->exists(d | d.portable)
+
+-- Q2.2 Les données personnelles d'une catégorie de personne ont toutes
+--      des noms distincts (portée : la catégorie, pas l'application).
+context DataSubject
+  inv NomsDeDonneesDistincts:
+    self.data->isUnique(d | d.name)
+
+-- Q2.3 Une catégorie de personne ne possède pas deux droits de même type.
+context DataSubject
+  inv DroitsDeTypesDistincts:
+    self.rights->isUnique(r | r.kind)

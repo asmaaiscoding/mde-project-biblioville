@@ -1,0 +1,108 @@
+// Q4.a - Les niveaux M3-M1 pour les user stories
+digraph Q4a {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.22, ranksep=0.4, newrank=true, compound=true];
+  node  [fontname="Helvetica", fontsize=10, shape=plain];
+  edge  [fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+  // ------------------------------------------------------------------ M3
+  subgraph cluster_M3 {
+    label=<<B>M3 — Ecore</B> (même extrait complété qu'en Q1)>; labeljust=l; style=rounded; color="#555555"; bgcolor="#f3f3f3";
+    EClass      [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD><B>EClass</B></TD></TR><TR><TD ALIGN="LEFT" BORDER="1" SIDES="T">name : EString</TD></TR></TABLE>>];
+    EAttribute  [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD><B>EAttribute</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">name : EString<BR/>lowerBound, upperBound : EInt</TD></TR></TABLE>>];
+    EReference  [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD><B>EReference</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">name : EString<BR/>lowerBound, upperBound : EInt<BR/>containment : EBoolean</TD></TR></TABLE>>];
+    EDataType   [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD><B>EDataType</B></TD></TR><TR><TD ALIGN="LEFT" BORDER="1" SIDES="T">name : EString</TD></TR></TABLE>>];
+    EEnum       [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD><B>EEnum</B></TD></TR></TABLE>>];
+    EEnumLiteral[label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD><B>EEnumLiteral</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">name : EString<BR/>value : EInt</TD></TR></TABLE>>];
+    EClass -> EAttribute   [arrowtail=diamond, dir=back, label="eAttributes 0..*"];
+    EClass -> EReference   [arrowtail=diamond, dir=back, label="eReferences 0..*"];
+    EReference -> EClass   [label="eReferenceType 1", constraint=false];
+    EReference -> EReference [label="eOpposite 0..1"];
+    EAttribute -> EDataType [label="eAttributeType 1"];
+    EEnum -> EDataType     [arrowhead=empty];
+    EEnum -> EEnumLiteral  [arrowtail=diamond, dir=back, label="eLiterals 0..*"];
+  }
+
+  // ------------------------------------------------------------------ M2
+  subgraph cluster_M2 {
+    label=<<B>M2 — MM user stories</B>  (gauche : diagramme d'instances conforme à Ecore │ droite : diagramme de classes)>; labeljust=l; style=rounded; color="#555555"; bgcolor="#eef4fb";
+    subgraph cluster_M2_classes {
+      label="diagramme de classes"; style=dashed; color="#7a9cc6"; bgcolor="white";
+      cBacklog [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD><B>Backlog</B></TD></TR><TR><TD ALIGN="LEFT" BORDER="1" SIDES="T">name : String</TD></TR></TABLE>>];
+      cEpic    [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD><B>Epic</B></TD></TR><TR><TD ALIGN="LEFT" BORDER="1" SIDES="T">title : String</TD></TR></TABLE>>];
+      cStory   [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD><B>UserStory</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">id, role, want, soThat : String<BR/>priority : Priority<BR/>estimate : Integer</TD></TR></TABLE>>];
+      cCrit    [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD><B>AcceptanceCriterion</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">givenClause, whenClause,<BR/>thenClause : String</TD></TR></TABLE>>];
+      cPrio    [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0"><TR><TD>«enumeration»<BR/><B>Priority</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" BORDER="1" SIDES="T">High<BR/>Medium<BR/>Low</TD></TR></TABLE>>];
+      cBacklog -> cEpic [arrowtail=diamond, dir=back, headlabel="epics 0..*", labeldistance=2];
+      cEpic -> cStory [arrowtail=diamond, dir=back, headlabel="stories 0..*", labeldistance=2];
+      cStory -> cCrit [arrowtail=diamond, dir=back, headlabel="criteria 0..*", labeldistance=2];
+      cStory -> cPrio [style=invis];
+    }
+    subgraph cluster_M2_instances {
+      label="diagramme d'instances (instances des métaclasses d'Ecore)"; style=dashed; color="#7a9cc6"; bgcolor="white";
+      node [shape=box, style=rounded, fontsize=9];
+      iBacklog [label=<<U>Backlog : EClass</U>>];
+      iBName   [label=<<U>name : EAttribute</U>>];
+      iEpics   [label=<<U>epics : EReference</U><BR/>containment = true, 0..*>];
+      iEpic    [label=<<U>Epic : EClass</U>>];
+      iTitle   [label=<<U>title : EAttribute</U>>];
+      iStories [label=<<U>stories : EReference</U><BR/>containment = true, 0..*>];
+      iStory   [label=<<U>UserStory : EClass</U>>];
+      iTexts   [label=<<U>id : EAttribute</U>  <U>role : EAttribute</U><BR/><U>want : EAttribute</U>  <U>soThat : EAttribute</U>>];
+      iPriority[label=<<U>priority : EAttribute</U>>];
+      iEstimate[label=<<U>estimate : EAttribute</U>>];
+      iCriteria[label=<<U>criteria : EReference</U><BR/>containment = true, 0..*>];
+      iCrit    [label=<<U>AcceptanceCriterion : EClass</U>>];
+      iClauses [label=<<U>givenClause : EAttribute</U>  <U>whenClause : EAttribute</U><BR/><U>thenClause : EAttribute</U>>];
+      iPrio    [label=<<U>Priority : EEnum</U>>];
+      iHigh    [label=<<U>High : EEnumLiteral</U>>];
+      iMedium  [label=<<U>Medium : EEnumLiteral</U>>];
+      iLow     [label=<<U>Low : EEnumLiteral</U>>];
+      iEString [label=<<U>EString : EDataType</U>>];
+      iEInt    [label=<<U>EInt : EDataType</U>>];
+      iBacklog -> iBName [label="eAttributes"];
+      iBacklog -> iEpics [label="eReferences"];
+      iEpics -> iEpic [label="eReferenceType"];
+      iEpic -> iTitle [label="eAttributes"];
+      iEpic -> iStories [label="eReferences"];
+      iStories -> iStory [label="eReferenceType"];
+      iStory -> iTexts [label="eAttributes"];
+      iStory -> iPriority [label="eAttributes"];
+      iStory -> iEstimate [label="eAttributes"];
+      iStory -> iCriteria [label="eReferences"];
+      iCriteria -> iCrit [label="eReferenceType"];
+      iCrit -> iClauses [label="eAttributes"];
+      iPriority -> iPrio [label="eAttributeType"];
+      iPrio -> iHigh [label="eLiterals"]; iPrio -> iMedium [label="eLiterals"]; iPrio -> iLow [label="eLiterals"];
+      iEstimate -> iEInt [label="eAttributeType"];
+      iTexts -> iEString [label="eAttributeType"];
+      iClauses -> iEString [label="eAttributeType"];
+      iBName -> iEString [label="eAttributeType", constraint=false];
+      iTitle -> iEString [label="eAttributeType", constraint=false];
+    }
+  }
+
+  // ------------------------------------------------------------------ M1
+  subgraph cluster_M1 {
+    label=<<B>M1 — extrait du backlog BiblioVille</B> (story US-03, issue du droit r3 Portability)>; labeljust=l; style=rounded; color="#555555"; bgcolor="#eefaf0";
+    subgraph cluster_M1_instances {
+      label="diagramme d'instances conforme à MM user stories"; style=dashed; color="#6aa56f"; bgcolor="white";
+      node [shape=box, style=rounded, fontsize=9, ordering=out];
+      b  [label=<<U>b : Backlog</U><BR/>name = "Backlog RGPD – BiblioVille">];
+      e  [label=<<U>e : Epic</U><BR/>title = "Droits des personnes concernées – BiblioVille">];
+      us3 [label=<<U>us3 : UserStory</U><BR ALIGN="LEFT"/>id = "US-03"<BR ALIGN="LEFT"/>role = "abonné"<BR ALIGN="LEFT"/>want = "récupérer mes données portables dans un format structuré"<BR ALIGN="LEFT"/>soThat = "pouvoir les réutiliser ou les transmettre à un autre service"<BR ALIGN="LEFT"/>priority = Low<BR ALIGN="LEFT"/>estimate = 5<BR ALIGN="LEFT"/>>];
+      c3 [label=<<U>c3 : AcceptanceCriterion</U><BR ALIGN="LEFT"/>givenClause = "un abonné authentifié"<BR ALIGN="LEFT"/>whenClause = "il demande l’export de ses données personnelles"<BR ALIGN="LEFT"/>thenClause = "seules ses données portables lui sont fournies, dans un format<BR ALIGN="LEFT"/>      structuré et lisible par machine : nom, courriel<BR ALIGN="LEFT"/>      (données non exportées : historique des emprunts)"<BR ALIGN="LEFT"/>>];
+      b -> e [label="epics"];
+      e -> us3 [label="stories"];
+      us3 -> c3 [label="criteria"];
+    }
+    subgraph cluster_M1_texte {
+      label="syntaxe concrète usuelle (carte de story, cf. Q6)"; style=dashed; color="#6aa56f"; bgcolor="white";
+      card [shape=note, fontsize=10, label="US-03 — priorité : basse ; estimation : 5 points\l\lEn tant qu’abonné,\lje veux récupérer mes données portables dans un format structuré,\lafin de pouvoir les réutiliser ou les transmettre à un autre service.\l\lCritère d’acceptation :\lÉtant donné un abonné authentifié,\lquand il demande l’export de ses données personnelles,\lalors seules ses données portables lui sont fournies, dans un format\lstructuré et lisible par machine : nom, courriel\l(données non exportées : historique des emprunts).\l"];
+    }
+  }
+
+  { EDataType EEnumLiteral } -> { cBacklog iBacklog } [style=invis, weight=0, minlen=2];
+  { cCrit cPrio iHigh iMedium iLow iEString iEInt } -> { b card } [style=invis, weight=0, minlen=2];
+  iBacklog -> EClass [ltail=cluster_M2_instances, lhead=cluster_M3, style=dashed, color="#1f4e8c", fontcolor="#1f4e8c", label="conforme à", penwidth=1.5, constraint=false];
+  b -> cBacklog [ltail=cluster_M1_instances, lhead=cluster_M2, style=dashed, color="#1f4e8c", fontcolor="#1f4e8c", label="conforme à", penwidth=1.5, constraint=false];
+}

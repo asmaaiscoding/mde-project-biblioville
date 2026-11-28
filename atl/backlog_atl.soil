@@ -1,0 +1,58 @@
+-- Généré par verif/verifier.py à partir de backlog_atl.xmi (sortie ATL)
+!new Backlog('b1')
+!b1.name := 'Backlog RGPD – BiblioVille'
+!new Epic('e1_1')
+!e1_1.title := 'Droits des personnes concernées – BiblioVille'
+!insert (b1, e1_1) into BacklogEpics
+!new UserStory('us1')
+!us1.id := 'US-01'
+!us1.role := 'abonné'
+!us1.want := 'consulter mes données personnelles'
+!us1.soThat := 'savoir ce qui est traité sur moi'
+!us1.priority := Priority::High
+!us1.estimate := 2
+!new AcceptanceCriterion('c1')
+!c1.givenClause := 'un abonné authentifié'
+!c1.whenClause := 'il demande l’accès à ses données personnelles'
+!c1.thenClause := 'toutes ses données personnelles lui sont présentées : nom, courriel, historique des emprunts'
+!insert (us1, c1) into StoryCriteria
+!insert (e1_1, us1) into EpicStories
+!new UserStory('us2')
+!us2.id := 'US-02'
+!us2.role := 'abonné'
+!us2.want := 'rectifier mes données personnelles inexactes'
+!us2.soThat := 'garantir l’exactitude des informations me concernant'
+!us2.priority := Priority::Medium
+!us2.estimate := 3
+!new AcceptanceCriterion('c2')
+!c2.givenClause := 'un abonné authentifié'
+!c2.whenClause := 'il soumet la correction d’une de ses données personnelles'
+!c2.thenClause := 'la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée'
+!insert (us2, c2) into StoryCriteria
+!insert (e1_1, us2) into EpicStories
+!new UserStory('us3')
+!us3.id := 'US-03'
+!us3.role := 'abonné'
+!us3.want := 'récupérer mes données portables dans un format structuré'
+!us3.soThat := 'pouvoir les réutiliser ou les transmettre à un autre service'
+!us3.priority := Priority::Low
+!us3.estimate := 5
+!new AcceptanceCriterion('c3')
+!c3.givenClause := 'un abonné authentifié'
+!c3.whenClause := 'il demande l’export de ses données personnelles'
+!c3.thenClause := 'seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : nom, courriel (données non exportées : historique des emprunts)'
+!insert (us3, c3) into StoryCriteria
+!insert (e1_1, us3) into EpicStories
+!new UserStory('us4')
+!us4.id := 'US-04'
+!us4.role := 'bibliothécaire'
+!us4.want := 'consulter mes données personnelles'
+!us4.soThat := 'savoir ce qui est traité sur moi'
+!us4.priority := Priority::High
+!us4.estimate := 2
+!new AcceptanceCriterion('c4')
+!c4.givenClause := 'un bibliothécaire authentifié'
+!c4.whenClause := 'il demande l’accès à ses données personnelles'
+!c4.thenClause := 'toutes ses données personnelles lui sont présentées : nom, identifiant professionnel'
+!insert (us4, c4) into StoryCriteria
+!insert (e1_1, us4) into EpicStories

@@ -1,0 +1,158 @@
+-- @atlcompiler atl2006
+-- @nsURI Privacy=http://hai919i/privacy
+-- @nsURI US=http://hai919i/userstories
+-- =====================================================================
+-- Q5.b : transformation M2M privacy2backlog (MM privacy -> MM user stories)
+-- HAI919I - TP "Du RGPD aux user stories" - application BiblioVille
+--
+-- Principe :
+--  * Application  -> un Backlog contenant un Epic (organisation minimale) ;
+--  * Right        -> une UserStory + un AcceptanceCriterion
+--                    (une règle concrète par RightKind, gardes exclusives
+--                    et exhaustives, partie commune factorisée dans la
+--                    règle abstraite Right2Story) ;
+--  * DataSubject, PersonalData : pas de règle, consultés par navigation.
+-- Les informations non déductibles de la source (priorité, estimation,
+-- identifiant) suivent les tables de décision D2, D3, D6 du rapport, les
+-- mêmes que pour le backlog écrit à la main (Q4.b).
+-- =====================================================================
+module privacy2backlog;
+create OUT : US from IN : Privacy;
+
+-- ---------------------------------------------------------------------
+-- Helpers : ordre déterministe et identifiants (table D6)
+-- ---------------------------------------------------------------------
+
+-- L'application source (une seule par modèle)
+helper def : application : Privacy!Application =
+	Privacy!Application.allInstances()->asSequence()->first();
+
+-- Tous les droits, dans l'ordre : subjects, puis rights de chaque subject
+helper def : orderedRights : Sequence(Privacy!Right) =
+	thisModule.application.subjects->collect(s | s.rights)->flatten();
+
+-- Identifiant "US-nn" = rang du droit dans orderedRights, sur 2 chiffres
+helper context Privacy!Right def : storyId : String =
+	let n : Integer = thisModule.orderedRights->indexOf(self) in
+	'US-' + (if n < 10 then '0' else '' endif) + n.toString();
+
+-- ---------------------------------------------------------------------
+-- Helpers : données personnelles (portable = true / false)
+-- ---------------------------------------------------------------------
+
+helper context Privacy!DataSubject def : portableData : Sequence(Privacy!PersonalData) =
+	self.data->select(d | d.portable);
+
+helper context Privacy!DataSubject def : nonPortableData : Sequence(Privacy!PersonalData) =
+	self.data->reject(d | d.portable);
+
+-- "nom, courriel, ..." (sans séparateur en tête)
+helper def : joinNames(ds : Sequence(Privacy!PersonalData)) : String =
+	ds->iterate(d; acc : String = '' |
+		if acc = '' then d.name else acc + ', ' + d.name endif);
+
+-- " (données non exportées : ...)" ou '' s'il n'y en a aucune
+helper context Privacy!DataSubject def : exclusionNote : String =
+	if self.nonPortableData->isEmpty() then ''
+	else ' (données non exportées : ' + thisModule.joinNames(self.nonPortableData) + ')'
+	endif;
+
+-- ---------------------------------------------------------------------
+-- Helpers : tables d'attribution D2 (priorité) et D3 (estimation)
+-- ---------------------------------------------------------------------
+
+helper context Privacy!Right def : priority : US!Priority =
+	if self.kind = #Access then #High
+	else if self.kind = #Rectification then #Medium
+	else #Low endif endif;
+
+helper context Privacy!Right def : estimate : Integer =
+	if self.kind = #Access then 2
+	else if self.kind = #Rectification then 3
+	else 5 endif endif;
+
+-- ---------------------------------------------------------------------
+-- Règles
+-- ---------------------------------------------------------------------
+
+-- Organisation : un Backlog contenant un Epic, qui regroupe toutes les
+-- stories (résolution implicite Right -> UserStory, dans l'ordre D6).
+rule Application2Backlog {
+	from
+		a : Privacy!Application
+	to
+		b : US!Backlog (
+			name <- 'Backlog RGPD – ' + a.name,
+			epics <- Sequence{e}
+		),
+		e : US!Epic (
+			title <- 'Droits des personnes concernées – ' + a.name,
+			stories <- thisModule.orderedRights
+		)
+}
+
+-- Partie commune à toutes les stories. u est le PREMIER élément cible :
+-- c'est lui que la résolution implicite associe à un Right.
+abstract rule Right2Story {
+	from
+		r : Privacy!Right
+	to
+		u : US!UserStory (
+			id <- r.storyId,
+			role <- r.subject.role,
+			priority <- r.priority,
+			estimate <- r.estimate,
+			criteria <- Sequence{c}
+		),
+		c : US!AcceptanceCriterion (
+			givenClause <- 'un ' + r.subject.role + ' authentifié'
+		)
+}
+
+rule Access2Story extends Right2Story {
+	from
+		r : Privacy!Right (r.kind = #Access)
+	to
+		u : US!UserStory (
+			want <- 'consulter mes données personnelles',
+			soThat <- 'savoir ce qui est traité sur moi'
+		),
+		c : US!AcceptanceCriterion (
+			whenClause <- 'il demande l’accès à ses données personnelles',
+			thenClause <- 'toutes ses données personnelles lui sont présentées : '
+				+ thisModule.joinNames(r.subject.data)
+		)
+}
+
+rule Rectification2Story extends Right2Story {
+	from
+		r : Privacy!Right (r.kind = #Rectification)
+	to
+		u : US!UserStory (
+			want <- 'rectifier mes données personnelles inexactes',
+			soThat <- 'garantir l’exactitude des informations me concernant'
+		),
+		c : US!AcceptanceCriterion (
+			whenClause <- 'il soumet la correction d’une de ses données personnelles',
+			thenClause <- 'la donnée corrigée est enregistrée et sa nouvelle valeur lui est présentée'
+		)
+}
+
+-- Portabilité : seules les données portable = true sont exportées
+-- (RightKind::Portability = type de droit ; PersonalData.portable = propriété
+-- d'une donnée).
+rule Portability2Story extends Right2Story {
+	from
+		r : Privacy!Right (r.kind = #Portability)
+	to
+		u : US!UserStory (
+			want <- 'récupérer mes données portables dans un format structuré',
+			soThat <- 'pouvoir les réutiliser ou les transmettre à un autre service'
+		),
+		c : US!AcceptanceCriterion (
+			whenClause <- 'il demande l’export de ses données personnelles',
+			thenClause <- 'seules ses données portables lui sont fournies, dans un format structuré et lisible par machine : '
+				+ thisModule.joinNames(r.subject.portableData)
+				+ r.subject.exclusionNote
+		)
+}

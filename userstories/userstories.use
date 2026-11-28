@@ -1,0 +1,123 @@
+-- =====================================================================
+-- MM user stories (M2) en USE
+--   * Q3.a : classes, énumération, compositions
+--   * Q3.b : contraintes OCL de bonne formation
+--   * Q6.c : transformation M2T = opérations OCL renvoyant des String
+-- HAI919I - TP "Du RGPD aux user stories" - application BiblioVille
+-- =====================================================================
+-- Choix de nommage : "then" est un mot-clé d'OCL (if-then-else) et d'ATL ;
+-- les trois clauses d'un critère s'appellent donc givenClause, whenClause
+-- et thenClause.
+-- Les multiplicités des compositions sont volontairement 0..* : les règles
+-- "au moins un critère" et "epic non vide" sont portées par les invariants
+-- OCL ci-dessous (et non dupliquées dans les multiplicités).
+
+model UserStories
+
+enum Priority { High, Medium, Low }
+
+class Backlog
+attributes
+  name : String
+operations
+  -- Q6.c : texte du backlog ; epics dans l'ordre de la collection ordonnée
+  toText() : String =
+    'Backlog : '.concat(self.name).concat('\n')
+      .concat(self.epics->iterate(e; acc : String = '' | acc.concat(e.toText())))
+end
+
+class Epic
+attributes
+  title : String
+operations
+  -- stories triées par numéro d'identifiant (US-01, US-02, ...)
+  orderedStories() : OrderedSet(UserStory) =
+    self.stories->sortedBy(s | s.number())
+  toText() : String =
+    'Epic : '.concat(self.title).concat('\n')
+      .concat(self.orderedStories()->iterate(s; acc : String = '' | acc.concat(s.toText())))
+end
+
+class UserStory
+attributes
+  id : String
+  role : String
+  want : String
+  soThat : String
+  priority : Priority
+  estimate : Integer
+operations
+  -- partie numérique de l'identifiant "US-nn" (clé de tri numérique)
+  number() : Integer =
+    self.id.substring(4, self.id.size()).toInteger()
+  -- élision : "En tant qu'abonné" / "En tant que bibliothécaire"
+  rolePrefix() : String =
+    if Set{'a','e','i','o','u','y','h','à','â','é','è','ê','î','ô','û',
+           'A','E','I','O','U','Y','H','É'}->includes(self.role.substring(1, 1))
+    then 'qu’' else 'que ' endif
+  priorityLabel() : String =
+    if self.priority = Priority::High then 'haute'
+    else if self.priority = Priority::Medium then 'moyenne'
+    else 'basse' endif endif
+  estimateLabel() : String =
+    self.estimate.toString().concat(if self.estimate = 1 then ' point' else ' points' endif)
+  toText() : String =
+    '  Story '.concat(self.id)
+      .concat(' (priorité : ').concat(self.priorityLabel())
+      .concat(' ; estimation : ').concat(self.estimateLabel()).concat(')\n')
+      .concat('    En tant ').concat(self.rolePrefix()).concat(self.role).concat(',\n')
+      .concat('    je veux ').concat(self.want).concat(',\n')
+      .concat('    afin de ').concat(self.soThat).concat('.\n')
+      .concat(self.criteria->iterate(c; acc : String = '' | acc.concat(c.toText())))
+end
+
+class AcceptanceCriterion
+attributes
+  givenClause : String
+  whenClause : String
+  thenClause : String
+operations
+  toText() : String =
+    '    Critère d’acceptation :\n'
+      .concat('      Étant donné ').concat(self.givenClause).concat(',\n')
+      .concat('      quand ').concat(self.whenClause).concat(',\n')
+      .concat('      alors ').concat(self.thenClause).concat('.\n')
+end
+
+composition BacklogEpics between
+  Backlog [0..1] role backlog
+  Epic [0..*] role epics ordered
+end
+
+composition EpicStories between
+  Epic [0..1] role epic
+  UserStory [0..*] role stories ordered
+end
+
+composition StoryCriteria between
+  UserStory [0..1] role story
+  AcceptanceCriterion [0..*] role criteria ordered
+end
+
+constraints
+
+-- C1 : toute story a au moins un critère d'acceptation
+context UserStory
+  inv AuMoinsUnCritere:
+    self.criteria->notEmpty()
+
+-- C2 : toute story possède une estimation strictement positive
+context UserStory
+  inv EstimationStrictementPositive:
+    self.estimate.isDefined() and self.estimate > 0
+
+-- C3 : un epic n'est pas vide
+context Epic
+  inv EpicNonVide:
+    self.stories->notEmpty()
+
+-- C4 : dans un backlog, les identifiants de stories sont uniques
+--      (garantit un ordre total pour la production du texte, Q6.c)
+context Backlog
+  inv IdentifiantsUniques:
+    self.epics.stories->isUnique(s | s.id)

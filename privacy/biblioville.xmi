@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- M1 : BiblioVille, conforme à privacy.ecore.
+     data étant non-containment, les PersonalData sont des racines du fichier
+     (d1..d5 = racines /1 à /5). d1 et d4 sont deux objets distincts. -->
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:privacy="http://hai919i/privacy">
+  <privacy:Application name="BiblioVille">
+    <subjects role="abonné" data="/1 /2 /3">
+      <rights kind="Access"/>
+      <rights kind="Rectification"/>
+      <rights kind="Portability"/>
+    </subjects>
+    <subjects role="bibliothécaire" data="/4 /5">
+      <rights kind="Access"/>
+    </subjects>
+  </privacy:Application>
+  <privacy:PersonalData name="nom" portable="true"/>
+  <privacy:PersonalData name="courriel" portable="true"/>
+  <privacy:PersonalData name="historique des emprunts" portable="false"/>
+  <privacy:PersonalData name="nom" portable="true"/>
+  <privacy:PersonalData name="identifiant professionnel" portable="false"/>
+</xmi:XMI>
