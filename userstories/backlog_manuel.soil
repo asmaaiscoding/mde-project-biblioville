@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Q4.b : backlog BiblioVille écrit À LA MAIN (oracle de la Question 5)
--- Obtenu en appliquant mécaniquement les tables de décision gelées
+-- Obtenu en appliquant mécaniquement les règles d’attribution du rapport
 -- (rapport, section "Décisions") aux droits r1..r4, dans l'ordre
 -- app.subjects puis subject.rights.
 -- =====================================================================

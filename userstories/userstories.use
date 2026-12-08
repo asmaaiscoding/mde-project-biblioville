@@ -30,12 +30,9 @@ class Epic
 attributes
   title : String
 operations
-  -- stories triées par numéro d'identifiant (US-01, US-02, ...)
-  orderedStories() : OrderedSet(UserStory) =
-    self.stories->sortedBy(s | s.number())
   toText() : String =
     'Epic : '.concat(self.title).concat('\n')
-      .concat(self.orderedStories()->iterate(s; acc : String = '' | acc.concat(s.toText())))
+      .concat(self.stories->iterate(s; acc : String = '' | acc.concat(s.toText())))
 end
 
 class UserStory
@@ -47,9 +44,6 @@ attributes
   priority : Priority
   estimate : Integer
 operations
-  -- partie numérique de l'identifiant "US-nn" (clé de tri numérique)
-  number() : Integer =
-    self.id.substring(4, self.id.size()).toInteger()
   -- élision : "En tant qu'abonné" / "En tant que bibliothécaire"
   rolePrefix() : String =
     if Set{'a','e','i','o','u','y','h','à','â','é','è','ê','î','ô','û',
@@ -117,7 +111,7 @@ context Epic
     self.stories->notEmpty()
 
 -- C4 : dans un backlog, les identifiants de stories sont uniques
---      (garantit un ordre total pour la production du texte, Q6.c)
+--      (distinct du format US-nn attendu par la grammaire)
 context Backlog
   inv IdentifiantsUniques:
     self.epics.stories->isUnique(s | s.id)
