@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype,booktabs,tabularx,array,graphicx,listings}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2.5em}
+\setcounter{tocdepth}{2}
+\graphicspath{{../figures/}}
+\newcommand{\ident}[1]{\path{#1}}
+\newcommand{\schema}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}
+  \refstepcounter{figure}\par\smallskip{\small\textbf{Figure \thefigure.} #3}
+  \end{minipage}\par\medskip}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,breaklines=true,showstringspaces=false,frame=lines,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1
+  {ô}{{\^o}}1 {É}{{\'E}}1 {’}{{'}}1 {–}{{--}}1}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  {\large Université de Montpellier -- Faculté des Sciences\par}
+  \vspace{1.6cm}
+  {\large HAI919I -- Ingénierie dirigée par les modèles\par}
+  \vspace{0.8cm}
+  {\LARGE\bfseries Du RGPD aux user stories\par}
+  \vspace{0.4cm}
+  {\large Compte rendu de TP -- BiblioVille\par}
+  \vspace{1.6cm}
+  Année universitaire 2026--2027\par
+  \vfill
+  \begin{tabular}{llll}
+    \toprule
+    Prénom & Nom & Numéro étudiant & Parcours \\
+    \midrule
+    Salah-Eddine & NACEF & 22618205 & GL \\
+    Asmaa & NOUALI & 22618137 & GL \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1.5cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+
+\section{Objectifs et périmètre}
+
+Ce TP part d'un modèle de confidentialité de BiblioVille, une bibliothèque municipale.
+L'objectif est de produire un backlog qui décrit les fonctionnalités à développer pour exercer
+les droits retenus dans le sujet. Le travail porte sur les modèles, les transformations et les
+vérifications. Le système de bibliothèque sert de cas d'étude.
+
+\section{Conception générale}
+
+Le modèle source décrit les catégories de personnes, leurs types de données et leurs droits.
+ATL produit un backlog structuré en appliquant une règle par type de droit. Des opérations OCL
+mettent ensuite ce backlog en texte. Le backlog construit à la main sert de référence pour
+vérifier le résultat d'ATL. La grammaire EBNF spécifie la syntaxe du texte obtenu.
+
+\schema{0.23\textheight}{chaine_idm.png}{Chaîne de transformation et contrôles de conformité.}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Catégorie & Données du modèle & Droits retenus \\
+\midrule
+Abonné & Nom et courriel portables. Historique des emprunts non portable. & Accès, rectification et portabilité. \\
+Bibliothécaire & Nom portable. Identifiant professionnel non portable. & Accès. \\
+\bottomrule
+\end{tabularx}
+
+Les deux types de données appelés « nom » sont représentés par des objets distincts
+(\ident{d1} et \ident{d4}). L'attribut \ident{portable} qualifie une donnée, tandis que
+\ident{Portability} désigne un droit attribué à une catégorie. Le bibliothécaire illustre cette
+distinction puisqu'il possède une donnée portable et seulement le droit d'accès.
+
+\clearpage
+\section{Réponses étape par étape}
+
+\subsection{Q1 -- Niveaux du modèle de confidentialité}
+Le métamodèle \ident{MM privacy} est commun à toutes les variantes. Ecore est utilisé en M3.
+Nous complétons son extrait par les concepts nécessaires pour typer les attributs, représenter
+l'énumération des droits et décrire références inverses, compositions et multiplicités. En M2,
+les deux vues décrivent le même métamodèle. La vue d'instances montre par exemple
+\ident{DataSubject : EClass}. En M1, les objets décrivent les catégories et types de données
+de BiblioVille. En M0, une abonnée réelle demande son export. Les flèches M1 vers M2 et M2 vers M3
+expriment la conformité. La flèche de M1 vers M0 exprime la représentation.
+
+\schema{0.72\textheight}{q1_niveaux_privacy.png}{Les quatre niveaux de BiblioVille, de la situation métier à Ecore.}
+
+\clearpage
+\subsection{Q2 -- Contraintes OCL du modèle source}
+
+Les invariants ont pour contexte \ident{DataSubject}. Le premier relie le droit à la
+présence d'une donnée portable par une implication. Les deux autres imposent l'unicité
+dans la catégorie concernée. Ainsi, les deux objets « nom » de BiblioVille restent autorisés.
+
+\begin{lstlisting}
+context DataSubject
+  inv PortabiliteImpliqueDonneePortable:
+    self.rights->exists(r | r.kind = RightKind::Portability)
+      implies self.data->exists(d | d.portable)
+context DataSubject
+  inv NomsDeDonneesDistincts:
+    self.data->isUnique(d | d.name)
+context DataSubject
+  inv DroitsDeTypesDistincts:
+    self.rights->isUnique(r | r.kind)
+\end{lstlisting}
+
+Dans Ecore, \ident{rights} contient les droits et \ident{subject} est sa référence inverse.
+La référence \ident{data} permet de partager un même type de donnée entre catégories.
+
+\subsection{Q3 -- Métamodèle des user stories}
+
+Le backlog regroupe des epics. Chaque epic regroupe des stories et chaque story
+porte un rôle, un souhait, un bénéfice, une priorité et une estimation. Un critère décrit
+la situation initiale, l'action et le résultat observable. Les trois relations sont des
+compositions ordonnées. Les bornes inférieures de \ident{stories} et \ident{criteria} sont
+fixées par les invariants OCL, ce qui facilite leur vérification individuelle.
+
+\schema{0.27\textheight}{q3_mm_userstories.png}{Classes, compositions et énumération de priorité du modèle cible.}
+
+\begin{lstlisting}
+context UserStory
+  inv AuMoinsUnCritere: self.criteria->notEmpty()
+context UserStory
+  inv EstimationStrictementPositive:
+    self.estimate.isDefined() and self.estimate > 0
+context Epic
+  inv EpicNonVide: self.stories->notEmpty()
+context Backlog
+  inv IdentifiantsUniques: self.epics.stories->isUnique(s | s.id)
+\end{lstlisting}
+
+\clearpage
+\subsection{Q4 -- Niveaux cibles et backlog manuel}
+
+\paragraph{Q4.a -- Conformité du modèle cible.}
+En M1, l'extrait montre la story US-03 et son critère dans leur epic. Les objets sont conformes au
+métamodèle des user stories en M2, dont les classes, attributs et références sont à leur tour
+définis à l'aide d'Ecore en M3.
+
+\schema{0.78\textheight}{q4a_niveaux_userstories.png}{Niveaux M1 à M3 avec la story de portabilité.}
+
+\clearpage
+\paragraph{Q4.b -- Construction du résultat attendu.}
+Le modèle source ne donne aucune priorité ni estimation. Nous utilisons une table par type
+de droit, reprise dans le backlog manuel et dans ATL. L'accès vaut 2 points et reçoit une priorité
+haute, la rectification vaut 3 points et reçoit une priorité moyenne, et la portabilité vaut
+5 points et reçoit une priorité basse. Ces valeurs sont des conventions du TP.
+
+\noindent\begin{tabularx}{\linewidth}{@{}llXlc@{}}
+\toprule
+Story & Rôle & Fonctionnalité & Priorité & Points \\
+\midrule
+US-01 & Abonné & Consulter ses données & Haute & 2 \\
+US-02 & Abonné & Corriger une donnée inexacte & Moyenne & 3 \\
+US-03 & Abonné & Exporter les données portables & Basse & 5 \\
+US-04 & Bibliothécaire & Consulter ses données & Haute & 2 \\
+\bottomrule
+\end{tabularx}
+
+Le backlog complet et ses critères figurent dans \ident{userstories/backlog_manuel.soil}
+et \ident{userstories/backlog_manuel.xmi}. Pour US-03, étant donné un abonné authentifié,
+quand il demande l'export, le fichier doit contenir son nom et son courriel. Son historique
+des emprunts est exclu.
+
+\paragraph{Q4.c -- Interprétation du niveau M0.}
+Le backlog formule des besoins et décrit des comportements attendus. Les besoins réels
+des usagers constituent un candidat pour M0. Le comportement observable du logiciel futur en
+constitue un autre. Le critère d'acceptation permettra de vérifier si ce comportement est
+réalisé. La conformité entre M1, M2 et M3 reste bien définie, tandis que le lien avec M0
+passe ici par la description d'un besoin et d'un résultat futur.
+
+\subsection{Q5 -- Transformation modèle à modèle en ATL}
+
+\paragraph{Q5.a -- Lecture de la règle illustrative.}
+Le motif source \ident{s : Privacy!DataSubject} sélectionne chaque catégorie. Le motif cible
+\ident{u : US!UserStory} indique l'objet à créer. Le binding \ident{role <- s.role} lit le rôle
+source, tandis que \ident{want} et \ident{soThat} reçoivent des constantes. Sur BiblioVille, cette
+règle produit deux stories, une par catégorie. Elle omet aussi les critères et les estimations,
+ce qui explique les violations des invariants correspondants.
+
+\paragraph{Q5.b -- Transformation complète.}
+\ident{Application2Backlog} crée le backlog et son epic. Les règles \ident{Access2Story},
+\ident{Rectification2Story} et \ident{Portability2Story} produisent une story et un critère par
+droit. Elles héritent de \ident{Right2Story}, qui renseigne le rôle, l'identifiant, la priorité,
+l'estimation et la situation initiale. La portabilité utilise
+\ident{r.subject.portableData}, calculé en filtrant les données avec \ident{portable = true}.
+Le fichier \ident{atl/privacy2backlog.atl} contient les règles et les helpers complets.
+
+\begin{lstlisting}
+helper context Privacy!DataSubject def : portableData :
+  Sequence(Privacy!PersonalData) =
+  self.data->select(d | d.portable);
+\end{lstlisting}
+
+\paragraph{Q5.c -- Application et comparaison.}
+L'exécution donne un backlog, un epic, quatre stories et quatre critères dans
+\ident{atl/backlog_atl.xmi}. Les identifiants suivent l'ordre des catégories puis des droits.
+Le résultat correspond au backlog manuel attribut par attribut, ordre compris.
+
+\clearpage
+\subsection{Q6 -- Grammaire et transformation modèle à texte}
+
+\paragraph{Q6.a -- Syntaxe.}
+Une story contient un en-tête, un rôle, un souhait, un bénéfice et au moins un critère.
+En EBNF, les accolades désignent une répétition facultative. Le premier \ident{critere}
+reste obligatoire. La grammaire complète est dans \ident{m2t/backlog.ebnf}.
+
+\begin{lstlisting}
+backlog = "Backlog : ", texte, fin, { epic } ;
+epic    = "Epic : ", texte, fin, story, { story } ;
+story   = entete, role, souhait, benefice, critere, { critere } ;
+\end{lstlisting}
+
+\paragraph{Q6.b -- Analogie entre grammaires et métamodèles.}
+La notation EBNF joue le rôle de M3, la grammaire du backlog celui de M2 et un texte conforme
+celui de M1. M0 renvoie à ce que le texte décrit, ici les besoins et comportements discutés
+en Q4.c. La conformité syntaxique peut imposer au moins un critère par story. L'unicité des
+identifiants est une propriété vérifiée séparément en OCL.
+
+\schema{0.34\textheight}{q6b_niveaux_grammaires.png}{Correspondance entre les niveaux de modélisation et de grammaire.}
+
+\paragraph{Q6.c -- Mise en texte déterministe.}
+Les opérations \ident{toText()} de \ident{userstories/userstories.use} parcourent les epics,
+les stories et leurs critères dans l'ordre des compositions du modèle. La grammaire attend
+\ident{US-} suivi d'au moins deux chiffres. Cette condition de syntaxe se distingue de
+l'invariant qui vérifie que les identifiants sont uniques.
+
+\paragraph{Q6.d -- Résultat.}
+Le fichier \ident{m2t/backlog.txt} contient les quatre stories. L'analyseur Lark le reconnaît
+et rejette une variante où une story a perdu son unique critère.
+Pour US-03, le texte généré donne « En tant qu’abonné, je veux récupérer mes données portables
+dans un format structuré ». Le résultat du critère précise que l’export contient le nom et le
+courriel et exclut l’historique des emprunts.
+
+\clearpage
+\section{Validation}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Contrôle & Résultat obtenu pendant la finalisation \\
+\midrule
+OCL source & BiblioVille satisfait les trois invariants. Les contre-exemples déclenchent les violations attendues. \\
+OCL cible & Les modèles manuel et généré satisfont les quatre invariants. La règle illustrative échoue sur le critère et l'estimation. \\
+ATL et oracle & Recompilation sous Java 17. Les quatre stories produites correspondent à la référence, valeurs et ordre compris. \\
+Rendu OCL & USE 7.5.0 reproduit le texte livré. Dans un essai, renommer la première story US-09 la laisse en première position. \\
+Grammaire & Lark reconnaît quatre stories. Il rejette une story sans critère. \\
+Portabilité & L'export décrit pour US-03 contient le nom et le courriel. L'historique est exclu. \\
+\bottomrule
+\end{tabularx}
+
+Les contrôles OCL ont été rejoués directement avec le moteur USE. Le fichier
+\ident{verif/resultats_verification.txt} conserve le journal des 31 contrôles de l'exécution
+initiale. Le \ident{README.md} explique comment recompiler le lanceur ATL et configurer USE.
+
+\section{Difficultés et limites}
+
+Les champs de priorité et d'estimation ont nécessité des conventions explicites pour que
+le backlog manuel et la transformation appliquent les mêmes règles. Le modèle permet de
+vérifier quelles données sont portables. Il ne précise pas quelles données peuvent être
+rectifiées, ce qui explique le caractère général de ce critère. L'élision est adaptée aux rôles
+de BiblioVille et simplifie le traitement des rôles qui commencent par un h.
+
+\section{Annexe IA -- Proposé par l'IA et corrigé par le binôme}
+
+Copilot a aidé à produire une première version du rapport et des artefacts. Le binôme a
+relu cette version et validé les corrections suivantes.
+
+\noindent\begin{tabularx}{\linewidth}{@{}XX@{}}
+\toprule
+Proposition initiale & Correction et contrôle \\
+\midrule
+Trier les stories selon le numéro extrait de leur identifiant. &
+Suivre l'ordre des compositions du modèle. Vérifier cet ordre avec un identifiant modifié
+et documenter séparément le format attendu par l'EBNF. \\
+Décrire une chronologie précise pour la construction de l'oracle. &
+Reconstituer la référence à partir de la table BiblioVille et vérifier son égalité avec
+la sortie ATL. Le compte rendu décrit la comparaison effectuée. \\
+Exécuter le vérificateur avec le lanceur livré sous Java 17. &
+Recompiler le lanceur avec le JDK local avant l'exécution. La recompilation et la transformation
+ont été vérifiées sous Java 17. \\
+\bottomrule
+\end{tabularx}
+
+\section{Conclusion}
+
+La chaîne réalisée relie quatre droits du modèle BiblioVille à quatre stories vérifiées.
+Le cas de portabilité permet de suivre le même résultat dans le modèle source, le backlog
+manuel, la sortie ATL et le texte final.
+
+\end{document}
